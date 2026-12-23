@@ -273,7 +273,8 @@ export default function InMemoriam() {
 
       {/* ── CARROUSEL ── */}
       <div style={{ maxWidth: 420, margin: "0 auto", padding: "0 24px" }}>
-        <Carousel items={liste} />
+        {/* key : remonte le carrousel à chaque année, sinon idx peut dépasser la nouvelle liste */}
+        <Carousel key={year} items={liste} />
       </div>
     </div>
   );
