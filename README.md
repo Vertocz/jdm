@@ -82,8 +82,11 @@ curl -H "Authorization: Bearer $CRON_SECRET" https://lejeudelamort.fr/api/cron/c
 inscrits dont l'adresse est confirmée.
 
 L'email d'ouverture de saison part tout seul le 1er janvier (cron
-`/api/cron/nouvelle-saison`) : vainqueur de la saison passée, personnalités mortes
-pendant l'année, invitation à remplir sa salle d'attente. Pour le vérifier avant :
+`/api/cron/nouvelle-saison`) : vainqueur de la saison passée, invitation à remplir sa
+salle d'attente, personnalités mortes pendant l'année, statistiques. Les deux graphiques
+(`public/mail/`) sont des images fixes, dessinées pour `GRAPHIQUES_TOTAL` disparus
+(`lib/emails/nouvelleSaison.ts`) : si le nombre a changé, des blocs calculés les
+remplacent. Pour vérifier l'email avant :
 
 ```bash
 # voir l'email dans le navigateur, sans rien envoyer
