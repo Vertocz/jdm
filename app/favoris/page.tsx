@@ -90,9 +90,9 @@ export default function Favoris() {
         </h1>
         <p style={{
           fontFamily: "'Outfit', sans-serif",
-          fontSize: ".65rem", fontWeight: 300,
+          fontSize: ".7rem", fontWeight: 300,
           letterSpacing: "5px", textTransform: "uppercase",
-          color: "rgba(219,135,143,.45)",
+          color: "rgba(219,135,143,.8)",
           marginBottom: 0,
         }}>
           Les candidats les plus nommés de tous les temps
@@ -115,9 +115,9 @@ export default function Favoris() {
             <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, transparent, rgba(241,235,219,.08))" }} />
             <p style={{
               fontFamily: "'Outfit', sans-serif",
-              fontSize: ".62rem", fontWeight: 300,
+              fontSize: ".7rem", fontWeight: 300,
               letterSpacing: "5px", textTransform: "uppercase",
-              color: "rgba(219,135,143,.35)",
+              color: "rgba(219,135,143,.8)",
               margin: 0, whiteSpace: "nowrap",
             }}>
               Saison {currentYear}
@@ -222,9 +222,9 @@ function Podium({ entries, maxVotes, accent = "alltime", screenW = 820 }: {
                 </span>
                 <span style={{
                   fontFamily: "'Outfit', sans-serif",
-                  fontSize: ".65rem",
+                  fontSize: ".7rem",
                   fontWeight: 300,
-                  color: "rgba(241,235,219,.3)",
+                  color: "rgba(241,235,219,.55)",
                   letterSpacing: "1.5px",
                   textTransform: "uppercase",
                 }}>

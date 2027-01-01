@@ -80,7 +80,7 @@ function SearchResultCard({ candidat, onClick, animDelay }: {
           <div className="pc-dates"><div className="pc-date-item"><span className="pc-date-lbl">Naissance</span><span className="pc-date-val">{formatFr(candidat.ddn)}</span></div></div>
           {age !== null && <div className="pc-age">{age} ans</div>}
           {candidat.description && (
-            <p style={{fontFamily:"'Outfit',sans-serif",fontSize:".5rem",fontWeight:300,color:"rgba(241,235,219,.38)",fontStyle:"italic",lineHeight:1.4,marginTop:3,overflow:"hidden",display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical"} as React.CSSProperties}>
+            <p style={{fontFamily:"'Outfit',sans-serif",fontSize:".5rem",fontWeight:300,color:"rgba(241,235,219,.6)",fontStyle:"italic",lineHeight:1.4,marginTop:3,overflow:"hidden",display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical"} as React.CSSProperties}>
               {candidat.description.charAt(0).toUpperCase() + candidat.description.slice(1)}
             </p>
           )}
@@ -109,7 +109,7 @@ function SearchOverlay({ onSelect, onClose }: { onSelect: (c: CandidatRecherche)
         @keyframes srOverlayIn{from{opacity:0}to{opacity:1}}
         @keyframes srPanelIn{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
         @keyframes srCardIn{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-        .sr-hero{outline:none}.sr-hero::placeholder{color:rgba(241,235,219,.25)}
+        .sr-hero{outline:none}.sr-hero::placeholder{color:rgba(241,235,219,.55)}
       `}</style>
       <div onClick={onClose} style={{position:"fixed",inset:0,zIndex:1100,background:"rgba(8,8,16,.92)",backdropFilter:"blur(12px)",animation:"srOverlayIn .25s ease forwards"}} />
       <div style={{position:"fixed",top:0,left:0,right:0,zIndex:1200,display:"flex",flexDirection:"column",alignItems:"center",paddingTop:80,animation:"srPanelIn .3s cubic-bezier(.23,1,.32,1) forwards",pointerEvents:"none"}}>
@@ -123,11 +123,11 @@ function SearchOverlay({ onSelect, onClose }: { onSelect: (c: CandidatRecherche)
             <div style={{position:"absolute",right:4,top:"50%",transform:"translateY(-50%)"}}>
               {loading
                 ? <div style={{width:20,height:20,border:"2px solid rgba(219,135,143,.25)",borderTopColor:"var(--rose)",borderRadius:"50%",animation:"hSpin .7s linear infinite"}}/>
-                : <span style={{color:"rgba(241,235,219,.2)",fontSize:"1.4rem"}}>⌕</span>
+                : <span style={{color:"rgba(241,235,219,.55)",fontSize:"1.4rem"}}>⌕</span>
               }
             </div>
           </div>
-          <p style={{fontFamily:"'Outfit',sans-serif",fontSize:".62rem",fontWeight:300,letterSpacing:"2px",textTransform:"uppercase",color:"rgba(241,235,219,.2)",marginTop:10,textAlign:"right"}}>Échap pour fermer</p>
+          <p style={{fontFamily:"'Outfit',sans-serif",fontSize:".62rem",fontWeight:300,letterSpacing:"2px",textTransform:"uppercase",color:"rgba(241,235,219,.55)",marginTop:10,textAlign:"right"}}>Échap pour fermer</p>
         </div>
         {query.trim().length >= 2 && (
           <div style={{pointerEvents:"auto",width:"100%",marginTop:32}} onClick={e=>e.stopPropagation()}>
@@ -136,7 +136,7 @@ function SearchOverlay({ onSelect, onClose }: { onSelect: (c: CandidatRecherche)
                 {suggestions.map((c,i) => <SearchResultCard key={c.id} candidat={c} onClick={()=>{onSelect(c);onClose();}} animDelay={i*60} />)}
               </div>
             ) : !loading && (
-              <p style={{fontFamily:"'Outfit',sans-serif",fontSize:".78rem",fontWeight:300,letterSpacing:"2px",textTransform:"uppercase",color:"rgba(241,235,219,.25)",textAlign:"center",marginTop:40}}>
+              <p style={{fontFamily:"'Outfit',sans-serif",fontSize:".78rem",fontWeight:300,letterSpacing:"2px",textTransform:"uppercase",color:"rgba(241,235,219,.55)",textAlign:"center",marginTop:40}}>
                 Aucune personnalité vivante trouvée
               </p>
             )}
@@ -432,7 +432,7 @@ export default function HomePage() {
           {user ? (
             <>
               <Link href="/gestion" title="Paramètres"
-                style={{ display:"flex", alignItems:"center", justifyContent:"center", width:34, height:34, borderRadius:"50%", border:"1px solid rgba(241,235,219,.12)", color:"rgba(241,235,219,.4)", textDecoration:"none", transition:"all .2s ease" }}
+                style={{ display:"flex", alignItems:"center", justifyContent:"center", width:34, height:34, borderRadius:"50%", border:"1px solid rgba(241,235,219,.12)", color:"rgba(241,235,219,.6)", textDecoration:"none", transition:"all .2s ease" }}
                 onMouseOver={(e: React.MouseEvent<HTMLAnchorElement>) => {
                   const el = e.currentTarget;
                   el.style.borderColor = "rgba(219,135,143,.5)";
@@ -600,14 +600,14 @@ export default function HomePage() {
             Plus la personnalité est jeune, plus les points sont élevés.
           </p>
           <button onClick={() => setSearchOpen(true)} className="search-input"
-            style={{ display:"flex", alignItems:"center", justifyContent:"space-between", cursor:"pointer", textAlign:"left", color:"rgba(241,235,219,.3)", transition:"border-color .25s, background .25s" }}
+            style={{ display:"flex", alignItems:"center", justifyContent:"space-between", cursor:"pointer", textAlign:"left", color:"rgba(241,235,219,.55)", transition:"border-color .25s, background .25s" }}
             onMouseOver={e=>{const el=e.currentTarget;el.style.borderColor="rgba(219,135,143,.45)";el.style.background="rgba(241,235,219,.07)";}}
             onMouseOut={e=>{const el=e.currentTarget;el.style.borderColor="rgba(241,235,219,.15)";el.style.background="rgba(241,235,219,.05)";}}
           >
             <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:".95rem", fontWeight:400 }}>
               Rechercher une personnalité vivante…
             </span>
-            <span style={{ color:"rgba(241,235,219,.2)", fontSize:"1.1rem" }}>⌕</span>
+            <span style={{ color:"rgba(241,235,219,.55)", fontSize:"1.1rem" }}>⌕</span>
           </button>
           <Link href="/regles" className="lien-regles">Comment on joue ?</Link>
         </div>
@@ -641,7 +641,7 @@ export default function HomePage() {
             onClick={e => e.stopPropagation()}>
             <CandidatCardModal candidat={modalCand} onClose={() => setModalCand(null)} user={user} visiteur={!authLoading && !user} />
             <button onClick={() => setModalCand(null)}
-              style={{ padding:"9px 24px", background:"transparent", border:"1px solid rgba(241,235,219,.14)", borderRadius:30, color:"rgba(241,235,219,.38)", fontFamily:"'Outfit',sans-serif", fontSize:".7rem", fontWeight:500, letterSpacing:2, textTransform:"uppercase", cursor:"pointer" }}>
+              style={{ padding:"9px 24px", background:"transparent", border:"1px solid rgba(241,235,219,.14)", borderRadius:30, color:"rgba(241,235,219,.6)", fontFamily:"'Outfit',sans-serif", fontSize:".7rem", fontWeight:500, letterSpacing:2, textTransform:"uppercase", cursor:"pointer" }}>
               Fermer
             </button>
           </div>

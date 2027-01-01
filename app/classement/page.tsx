@@ -74,11 +74,11 @@ function Avatar({ c, isFirst, onClick }: {
           onError={e => {
             const el = e.currentTarget;
             el.style.display = "none";
-            el.parentElement!.innerHTML = `<span style="font-size:.6rem;color:rgba(241,235,219,.4)">${c.nom[0]}</span>`;
+            el.parentElement!.innerHTML = `<span style="font-size:.7rem;color:rgba(241,235,219,.6)">${c.nom[0]}</span>`;
           }}
         />
       ) : (
-        <span style={{ fontSize: ".6rem", color: "rgba(241,235,219,.5)", fontFamily: "'Outfit', sans-serif", fontWeight: 600 }}>
+        <span style={{ fontSize: ".7rem", color: "rgba(241,235,219,.65)", fontFamily: "'Outfit', sans-serif", fontWeight: 600 }}>
           {c.nom[0]}
         </span>
       )}
@@ -89,8 +89,10 @@ function Avatar({ c, isFirst, onClick }: {
 /* ── Groupe d'avatars avec overflow "+N" ──────────────────────────────────── */
 const MAX_VISIBLE = 5;
 
-function AvatarGroup({ candidats, isFirst, onSelect }: {
+function AvatarGroup({ candidats, isFirst, etroit, onSelect }: {
   candidats: CandidatGagnant[];
+  /** Petit écran : 3 pastilles au plus, « +N » compris. */
+  etroit: boolean;
   isFirst: boolean;
   onSelect: (c: CandidatGagnant) => void;
 }) {
@@ -98,8 +100,8 @@ function AvatarGroup({ candidats, isFirst, onSelect }: {
     return (
       <p style={{
         fontFamily: "'Outfit', sans-serif",
-        fontSize: ".62rem", fontWeight: 300,
-        color: "rgba(241,235,219,.25)",
+        fontSize: ".7rem", fontWeight: 300,
+        color: "rgba(241,235,219,.55)",
         fontStyle: "italic",
         textAlign: "center",
       }}>
@@ -108,15 +110,16 @@ function AvatarGroup({ candidats, isFirst, onSelect }: {
     );
   }
 
-  const visible  = candidats.slice(0, MAX_VISIBLE);
-  const overflow = candidats.length - MAX_VISIBLE;
+  const max      = !etroit ? MAX_VISIBLE : candidats.length > 3 ? 2 : 3;
+  const visible  = candidats.slice(0, max);
+  const overflow = candidats.length - max;
 
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: -6, flexWrap: "nowrap" }}>
       {/* Chevauchement léger grâce à margin-left négatif */}
       <div style={{ display: "flex", alignItems: "center", position: "relative" }}>
         {visible.map((c, i) => (
-          <div key={c.id} style={{ marginLeft: i === 0 ? 0 : -10, position: "relative", zIndex: MAX_VISIBLE - i }}>
+          <div key={c.id} style={{ marginLeft: i === 0 ? 0 : -10, position: "relative", zIndex: max - i }}>
             <Avatar c={c} isFirst={isFirst} onClick={() => onSelect(c)} />
           </div>
         ))}
@@ -131,7 +134,7 @@ function AvatarGroup({ candidats, isFirst, onSelect }: {
           }}>
             <span style={{
               fontFamily: "'Outfit', sans-serif",
-              fontSize: ".55rem", fontWeight: 700,
+              fontSize: ".7rem", fontWeight: 700,
               color: isFirst ? "rgba(200,175,90,.7)" : "rgba(219,135,143,.7)",
             }}>
               +{overflow}
@@ -161,7 +164,16 @@ function ContenuClassement() {
   const [year,    setYear]    = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState<string | null>(null);
+  const [etroit,  setEtroit]  = useState(false);
   const [modal,   setModal]   = useState<CandidatRecherche | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)");
+    const maj = () => setEtroit(mq.matches);
+    maj();
+    mq.addEventListener("change", maj);
+    return () => mq.removeEventListener("change", maj);
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -250,9 +262,9 @@ function ContenuClassement() {
         </h1>
         <p style={{
           fontFamily: "'Outfit', sans-serif",
-          fontSize: ".65rem", fontWeight: 300,
+          fontSize: ".7rem", fontWeight: 300,
           letterSpacing: "5px", textTransform: "uppercase",
-          color: "rgba(219,135,143,.45)", marginBottom: 28,
+          color: "rgba(219,135,143,.8)", marginBottom: 28,
         }}>
           Saison {year}
         </p>
@@ -283,7 +295,7 @@ function ContenuClassement() {
 
                 return (
                   <div key={joueur.user_id} style={{
-                    flex: 1,
+                    flex: 1, minWidth: 0,
                     display: "flex", flexDirection: "column", alignItems: "center",
                     // Pas de translateY — l'alignement flex-end + hauteur de socle fait tout
                   }}>
@@ -313,8 +325,8 @@ function ContenuClassement() {
                         </span>
                         <span style={{
                           fontFamily: "'Outfit', sans-serif",
-                          fontSize: ".58rem", fontWeight: 300,
-                          color: "rgba(241,235,219,.22)",
+                          fontSize: ".7rem", fontWeight: 300,
+                          color: "rgba(241,235,219,.55)",
                           letterSpacing: "1px", textTransform: "uppercase",
                         }}>
                           pt{joueur.totalPoints > 1 ? "s" : ""}
@@ -340,7 +352,8 @@ function ContenuClassement() {
                         fontWeight: 700, color,
                         textDecoration: "none",
                         textAlign: "center", lineHeight: 1.2,
-                        marginBottom: 8, display: "block",
+                        marginBottom: 8, display: "block", maxWidth: "100%",
+                        overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                       }}
                     >
                       {joueur.display_name}
@@ -354,11 +367,12 @@ function ContenuClassement() {
                       border: `1px solid ${isFirst ? "rgba(200,175,90,.2)" : "rgba(219,135,143,.18)"}`,
                       borderRadius: "12px 12px 0 0",
                       display: "flex", alignItems: "center", justifyContent: "center",
-                      padding: "12px 8px",
+                      padding: "12px 4px",
                     }}>
                       <AvatarGroup
                         candidats={joueur.candidatsGagnants}
                         isFirst={isFirst}
+                        etroit={etroit}
                         onSelect={openModal}
                       />
                     </div>
@@ -373,7 +387,7 @@ function ContenuClassement() {
             <div style={{ maxWidth: 600, margin: "32px auto 0", padding: "0 24px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 20 }}>
                 <div style={{ flex: 1, height: 1, background: "rgba(241,235,219,.07)" }} />
-                <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:".55rem", fontWeight:300, letterSpacing:"3px", textTransform:"uppercase", color:"rgba(241,235,219,.2)" }}>
+                <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:".7rem", fontWeight:300, letterSpacing:"3px", textTransform:"uppercase", color:"rgba(241,235,219,.55)" }}>
                   Suite
                 </span>
                 <div style={{ flex: 1, height: 1, background: "rgba(241,235,219,.07)" }} />
@@ -397,14 +411,14 @@ function ContenuClassement() {
                     onMouseOut={e  => (e.currentTarget.style.background = "rgba(241,235,219,.02)")}
                   >
                     {/* Rang */}
-                    <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:".68rem", fontWeight:700, color:"rgba(241,235,219,.2)", minWidth:24, textAlign:"right", flexShrink:0 }}>
+                    <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:".7rem", fontWeight:700, color:"rgba(241,235,219,.55)", minWidth:24, textAlign:"right", flexShrink:0 }}>
                       {rank}
                     </span>
 
                     {/* Nom + barre */}
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <Link href={`/joueur/${joueur.user_id}`}
-                        style={{ fontFamily:"'Outfit',sans-serif", fontSize:".88rem", fontWeight:600, color:"var(--rose)", textDecoration:"none" }}
+                        style={{ fontFamily:"'Outfit',sans-serif", fontSize:".88rem", fontWeight:600, color:"var(--rose)", textDecoration:"none", display:"block", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}
                         onMouseOver={e => (e.currentTarget.style.color = "var(--cream)")}
                         onMouseOut={e  => (e.currentTarget.style.color = "var(--rose)")}
                       >
@@ -421,21 +435,22 @@ function ContenuClassement() {
                         <AvatarGroup
                           candidats={joueur.candidatsGagnants}
                           isFirst={false}
+                          etroit={etroit}
                           onSelect={openModal}
                         />
                       </div>
                     ) : (
-                      <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:".58rem", fontWeight:300, color:"rgba(241,235,219,.18)", flexShrink:0 }}>
+                      <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:".7rem", fontWeight:300, color:"rgba(241,235,219,.55)", flexShrink:0 }}>
                         —
                       </span>
                     )}
 
                     {/* Score */}
                     <div style={{ textAlign:"right", flexShrink:0, minWidth:40 }}>
-                      <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:"1.05rem", fontWeight:800, color:"rgba(241,235,219,.55)" }}>
+                      <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:"1.05rem", fontWeight:800, color:"rgba(241,235,219,.65)" }}>
                         {joueur.totalPoints}
                       </span>
-                      <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:".5rem", fontWeight:300, color:"rgba(241,235,219,.2)", letterSpacing:"1px", textTransform:"uppercase", marginLeft:3 }}>
+                      <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:".5rem", fontWeight:300, color:"rgba(241,235,219,.55)", letterSpacing:"1px", textTransform:"uppercase", marginLeft:3 }}>
                         pt{joueur.totalPoints > 1 ? "s" : ""}
                       </span>
                     </div>
@@ -458,7 +473,7 @@ function ContenuClassement() {
             <CandidatCardModal candidat={modal} onClose={() => setModal(null)} />
             <button
               onClick={() => setModal(null)}
-              style={{ padding:"8px 22px", background:"transparent", border:"1px solid rgba(241,235,219,.14)", borderRadius:30, color:"rgba(241,235,219,.38)", fontFamily:"'Outfit',sans-serif", fontSize:".7rem", fontWeight:500, letterSpacing:2, textTransform:"uppercase", cursor:"pointer" }}
+              style={{ padding:"8px 22px", background:"transparent", border:"1px solid rgba(241,235,219,.14)", borderRadius:30, color:"rgba(241,235,219,.6)", fontFamily:"'Outfit',sans-serif", fontSize:".7rem", fontWeight:500, letterSpacing:2, textTransform:"uppercase", cursor:"pointer" }}
             >
               Fermer
             </button>

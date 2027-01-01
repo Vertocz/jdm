@@ -97,7 +97,7 @@ function Carousel({ items }: { items: Candidat[] }) {
           <p style={{
             fontFamily: "'Outfit', sans-serif",
             fontSize: ".78rem", fontWeight: 300,
-            color: "rgba(200,175,90,.5)",
+            color: "rgba(200,175,90,.8)",
             fontStyle: "italic",
             lineHeight: 1.6,
             maxWidth: 340,
@@ -165,7 +165,7 @@ const btnStyle: React.CSSProperties = {
   borderRadius: "50%",
   border: "1px solid rgba(200,175,90,.25)",
   background: "rgba(200,175,90,.06)",
-  color: "rgba(200,175,90,.6)",
+  color: "rgba(200,175,90,.8)",
   fontFamily: "'Outfit', sans-serif",
   fontSize: "1rem",
   cursor: "pointer",
@@ -237,9 +237,9 @@ export default function InMemoriam() {
         </h1>
         <p style={{
           fontFamily: "'Outfit', sans-serif",
-          fontSize: ".65rem", fontWeight: 300,
+          fontSize: ".7rem", fontWeight: 300,
           letterSpacing: "5px", textTransform: "uppercase",
-          color: "rgba(200,175,90,.45)", marginBottom: 28,
+          color: "rgba(200,175,90,.8)", marginBottom: 28,
         }}>
           Ils nous ont quittés
         </p>
@@ -254,7 +254,7 @@ export default function InMemoriam() {
         padding: "0 24px",
       }}>
         <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, transparent, rgba(200,175,90,.25))" }} />
-        <span style={{ fontFamily:"'Space Mono',monospace", fontSize:".6rem", color:"rgba(200,175,90,.4)", letterSpacing:"2px", whiteSpace:"nowrap" }}>
+        <span style={{ fontFamily:"'Space Mono',monospace", fontSize:".7rem", color:"rgba(200,175,90,.8)", letterSpacing:"2px", whiteSpace:"nowrap" }}>
           {liste.length} DISPARU{liste.length > 1 ? "S" : ""}
         </span>
         <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, rgba(200,175,90,.25), transparent)" }} />

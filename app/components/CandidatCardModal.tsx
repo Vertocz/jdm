@@ -163,7 +163,7 @@ export default function CandidatCardModal({
                 <p style={{
                   fontFamily: "'Outfit', sans-serif",
                   fontSize: ".55rem", fontWeight: 300,
-                  color: "rgba(241,235,219,.4)",
+                  color: "rgba(241,235,219,.6)",
                   fontStyle: "italic",
                   lineHeight: 1.5,
                   marginTop: 4,
@@ -215,7 +215,7 @@ export default function CandidatCardModal({
                   borderRadius: 12,
                   fontFamily: "'Outfit', sans-serif",
                   fontSize: ".75rem", fontWeight: 400,
-                  color: "rgba(241,235,219,.35)",
+                  color: "rgba(241,235,219,.6)",
                   textAlign: "center",
                 }}>
                   {disabledMsg}
@@ -246,7 +246,7 @@ export default function CandidatCardModal({
                   border: "1px solid rgba(241,235,219,.1)",
                   borderRadius: 30,
                   fontFamily: "'Outfit', sans-serif",
-                  color: "rgba(241,235,219,.6)",
+                  color: "rgba(241,235,219,.65)",
                   fontSize: ".7rem", fontWeight: 500,
                   letterSpacing: 2, textTransform: "uppercase",
                   cursor: "pointer", transition: "all .2s ease",
@@ -263,7 +263,7 @@ export default function CandidatCardModal({
               style={{
                 padding: "8px 24px", background: "transparent",
                 border: "1px solid rgba(241,235,219,.14)", borderRadius: 30,
-                fontFamily: "'Outfit', sans-serif", color: "rgba(241,235,219,.38)",
+                fontFamily: "'Outfit', sans-serif", color: "rgba(241,235,219,.6)",
                 fontSize: ".7rem", fontWeight: 500, letterSpacing: 2, textTransform: "uppercase",
                 cursor: "pointer", transition: "all .2s ease",
               }}
@@ -300,10 +300,10 @@ export default function CandidatCardModal({
             <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "1.2rem", fontWeight: 800, color: "var(--cream)", marginBottom: 12 }}>
               Confirmer le pari
             </h3>
-            <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: ".88rem", fontWeight: 300, color: "rgba(241,235,219,.55)", lineHeight: 1.6, marginBottom: 8 }}>
+            <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: ".88rem", fontWeight: 300, color: "rgba(241,235,219,.65)", lineHeight: 1.6, marginBottom: 8 }}>
               Ajouter <strong style={{ color: "var(--rose)" }}>{candidat.nom}</strong> à tes paris pour {currentYear} ?
             </p>
-            <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: ".72rem", fontWeight: 300, color: "rgba(241,235,219,.28)", marginBottom: 24, fontStyle: "italic" }}>
+            <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: ".72rem", fontWeight: 300, color: "rgba(241,235,219,.55)", marginBottom: 24, fontStyle: "italic" }}>
               Cette action est définitive.
             </p>
             <div style={{ display: "flex", gap: 10 }}>
@@ -314,7 +314,7 @@ export default function CandidatCardModal({
                   background: "rgba(241,235,219,.06)",
                   border: "1px solid rgba(241,235,219,.12)", borderRadius: 12,
                   fontFamily: "'Outfit', sans-serif", fontSize: ".75rem", fontWeight: 600,
-                  letterSpacing: 1, color: "rgba(241,235,219,.5)", cursor: "pointer",
+                  letterSpacing: 1, color: "rgba(241,235,219,.65)", cursor: "pointer",
                 }}
               >
                 Annuler

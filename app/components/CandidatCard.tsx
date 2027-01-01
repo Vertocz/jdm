@@ -93,7 +93,7 @@ export default function CandidatCard({ candidat, showDescription = true }: Candi
             <p style={{
               fontFamily: "'Outfit', sans-serif",
               fontSize: ".52rem", fontWeight: 300,
-              color: "rgba(241,235,219,.35)",
+              color: "rgba(241,235,219,.6)",
               fontStyle: "italic", lineHeight: 1.5,
               marginTop: 4,
             }}>

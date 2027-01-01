@@ -96,7 +96,7 @@ function SearchResultCard({
             <p style={{
               fontFamily: "'Outfit', sans-serif",
               fontSize: ".5rem", fontWeight: 300,
-              color: "rgba(241,235,219,.38)",
+              color: "rgba(241,235,219,.6)",
               fontStyle: "italic", lineHeight: 1.4,
               marginTop: 3,
               overflow: "hidden",
@@ -162,7 +162,7 @@ function SearchOverlay({
           to   { opacity: 1; transform: translateY(0) scale(1); }
         }
         .sr-input:focus { outline: none; }
-        .sr-input::placeholder { color: rgba(241,235,219,.25); }
+        .sr-input::placeholder { color: rgba(241,235,219,.55); }
         .sr-input:-webkit-autofill { -webkit-box-shadow: 0 0 0 999px rgba(13,13,24,0) inset !important; }
       `}</style>
 
@@ -255,7 +255,7 @@ function SearchOverlay({
                   animation: "hSpin .7s linear infinite",
                 }} />
               ) : (
-                <span style={{ color: "rgba(241,235,219,.2)", fontSize: "1.4rem" }}>⌕</span>
+                <span style={{ color: "rgba(241,235,219,.55)", fontSize: "1.4rem" }}>⌕</span>
               )}
             </div>
           </div>
@@ -263,9 +263,9 @@ function SearchOverlay({
           {/* Hint sous la barre */}
           <p style={{
             fontFamily: "'Outfit', sans-serif",
-            fontSize: ".62rem", fontWeight: 300,
+            fontSize: ".7rem", fontWeight: 300,
             letterSpacing: "2px", textTransform: "uppercase",
-            color: "rgba(241,235,219,.2)",
+            color: "rgba(241,235,219,.55)",
             marginTop: 10,
             textAlign: "right",
           }}>
@@ -303,7 +303,7 @@ function SearchOverlay({
                 fontFamily: "'Outfit', sans-serif",
                 fontSize: ".78rem", fontWeight: 300,
                 letterSpacing: "2px", textTransform: "uppercase",
-                color: "rgba(241,235,219,.25)",
+                color: "rgba(241,235,219,.55)",
                 textAlign: "center",
                 marginTop: 40,
               }}>
@@ -444,9 +444,9 @@ export default function SalleAttente() {
           <div style={{ marginBottom: 28 }}>
             <p style={{
               fontFamily: "'Outfit', sans-serif",
-              fontSize: ".65rem", fontWeight: 300,
+              fontSize: ".7rem", fontWeight: 300,
               letterSpacing: "5px", textTransform: "uppercase",
-              color: "rgba(219,135,143,.5)", marginBottom: victoiresClassement > 0 ? 8 : 0,
+              color: "rgba(219,135,143,.8)", marginBottom: victoiresClassement > 0 ? 8 : 0,
             }}>
               {profile.display_name}
             </p>
@@ -496,9 +496,9 @@ export default function SalleAttente() {
         <div style={{ maxWidth: 480, margin: "0 auto 52px", padding: "0 20px" }}>
           <p style={{
             fontFamily: "'Outfit', sans-serif",
-            fontSize: ".6rem", fontWeight: 300,
+            fontSize: ".7rem", fontWeight: 300,
             letterSpacing: "3px", textTransform: "uppercase",
-            color: "rgba(241,235,219,.25)",
+            color: "rgba(241,235,219,.55)",
             textAlign: "center", marginBottom: 12,
           }}>
             Ajouter un candidat
@@ -511,7 +511,7 @@ export default function SalleAttente() {
               fontFamily: "'Outfit', sans-serif", fontSize: ".9rem", fontWeight: 400,
               background: "rgba(241,235,219,.04)",
               border: "1px solid rgba(241,235,219,.12)",
-              borderRadius: 40, color: "rgba(241,235,219,.3)",
+              borderRadius: 40, color: "rgba(241,235,219,.55)",
               cursor: "pointer",
               transition: "border-color .2s, background .2s, color .2s",
             }}
@@ -529,7 +529,7 @@ export default function SalleAttente() {
             }}
           >
             <span>Rechercher une personnalité vivante…</span>
-            <span style={{ color: "rgba(241,235,219,.2)", fontSize: "1.1rem" }}>⌕</span>
+            <span style={{ color: "rgba(241,235,219,.55)", fontSize: "1.1rem" }}>⌕</span>
           </button>
         </div>
       )}
@@ -643,9 +643,9 @@ function StatTile({ value, label, accent = false, small = false, wide = false }:
       </div>
       <div style={{
         fontFamily: "'Outfit',sans-serif",
-        fontSize: ".58rem", fontWeight: 300,
+        fontSize: ".7rem", fontWeight: 300,
         letterSpacing: "1px", textTransform: "uppercase",
-        color: "rgba(241,235,219,.3)",
+        color: "rgba(241,235,219,.55)",
         marginTop: 2,
       }}>
         {label}
@@ -661,7 +661,7 @@ function SectionHeader({ label, count, max, style: s = {} }: {
     <div style={{ display:"flex", alignItems:"center", gap:14, marginBottom:24, ...s }}>
       <h2 style={{ fontFamily:"'Outfit',sans-serif", fontSize:"1rem", fontWeight:700, color:"var(--cream)", margin:0 }}>{label}</h2>
       <div style={{ flex:1, height:1, background:"linear-gradient(90deg, rgba(241,235,219,.12), transparent)" }} />
-      <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:".65rem", fontWeight:600, color:"rgba(219,135,143,.6)", background:"rgba(219,135,143,.1)", border:"1px solid rgba(219,135,143,.2)", borderRadius:20, padding:"3px 10px" }}>
+      <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:".7rem", fontWeight:600, color:"rgba(219,135,143,.8)", background:"rgba(219,135,143,.1)", border:"1px solid rgba(219,135,143,.2)", borderRadius:20, padding:"3px 10px" }}>
         {count}{max ? `/${max}` : ""}
       </span>
     </div>
@@ -671,8 +671,8 @@ function SectionHeader({ label, count, max, style: s = {} }: {
 function EmptySection({ label, cta }: { label: string; cta?: string }) {
   return (
     <div style={{ textAlign:"center", padding:"32px 0", borderRadius:16, background:"rgba(241,235,219,.02)", border:"1px dashed rgba(241,235,219,.08)", marginBottom:8 }}>
-      <p style={{ fontFamily:"'Outfit',sans-serif", fontSize:".88rem", fontWeight:300, color:"rgba(241,235,219,.3)" }}>{label}</p>
-      {cta && <p style={{ fontFamily:"'Outfit',sans-serif", fontSize:".72rem", fontWeight:300, color:"rgba(241,235,219,.18)", marginTop:6 }}>{cta}</p>}
+      <p style={{ fontFamily:"'Outfit',sans-serif", fontSize:".88rem", fontWeight:300, color:"rgba(241,235,219,.55)" }}>{label}</p>
+      {cta && <p style={{ fontFamily:"'Outfit',sans-serif", fontSize:".72rem", fontWeight:300, color:"rgba(241,235,219,.55)", marginTop:6 }}>{cta}</p>}
     </div>
   );
 }

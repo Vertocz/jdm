@@ -77,7 +77,7 @@ export default function JoueurPage() {
   );
   if (!profile) return (
     <div style={{ minHeight: "100vh", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <p style={{ fontFamily: "'Outfit',sans-serif", color: "rgba(241,235,219,.35)", fontSize: ".88rem" }}>Joueur introuvable.</p>
+      <p style={{ fontFamily: "'Outfit',sans-serif", color: "rgba(241,235,219,.6)", fontSize: ".88rem" }}>Joueur introuvable.</p>
     </div>
   );
 
@@ -120,9 +120,9 @@ export default function JoueurPage() {
         )}
         <p style={{
           fontFamily: "'Outfit', sans-serif",
-          fontSize: ".65rem", fontWeight: 300,
+          fontSize: ".7rem", fontWeight: 300,
           letterSpacing: "5px", textTransform: "uppercase",
-          color: "rgba(219,135,143,.5)", marginBottom: 28,
+          color: "rgba(219,135,143,.8)", marginBottom: 28,
         }}>
           Salle d&apos;attente
         </p>
@@ -246,9 +246,9 @@ function StatTile({ value, label, accent = false, small = false, wide = false }:
       </div>
       <div style={{
         fontFamily: "'Outfit',sans-serif",
-        fontSize: ".58rem", fontWeight: 300,
+        fontSize: ".7rem", fontWeight: 300,
         letterSpacing: "1px", textTransform: "uppercase",
-        color: "rgba(241,235,219,.3)",
+        color: "rgba(241,235,219,.55)",
         marginTop: 2,
       }}>
         {label}
@@ -264,7 +264,7 @@ function SectionHeader({ label, count, max, style: s = {} }: {
     <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 24, ...s }}>
       <h2 style={{ fontFamily: "'Outfit',sans-serif", fontSize: "1rem", fontWeight: 700, color: "var(--cream)", margin: 0 }}>{label}</h2>
       <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, rgba(241,235,219,.12), transparent)" }} />
-      <span style={{ fontFamily: "'Outfit',sans-serif", fontSize: ".65rem", fontWeight: 600, color: "rgba(219,135,143,.6)", background: "rgba(219,135,143,.1)", border: "1px solid rgba(219,135,143,.2)", borderRadius: 20, padding: "3px 10px" }}>
+      <span style={{ fontFamily: "'Outfit',sans-serif", fontSize: ".7rem", fontWeight: 600, color: "rgba(219,135,143,.8)", background: "rgba(219,135,143,.1)", border: "1px solid rgba(219,135,143,.2)", borderRadius: 20, padding: "3px 10px" }}>
         {count}{max ? `/${max}` : ""}
       </span>
     </div>
@@ -274,8 +274,8 @@ function SectionHeader({ label, count, max, style: s = {} }: {
 function EmptySection({ label, cta }: { label: string; cta?: string }) {
   return (
     <div style={{ textAlign: "center", padding: "32px 0", borderRadius: 16, background: "rgba(241,235,219,.02)", border: "1px dashed rgba(241,235,219,.08)", marginBottom: 8 }}>
-      <p style={{ fontFamily: "'Outfit',sans-serif", fontSize: ".88rem", fontWeight: 300, color: "rgba(241,235,219,.3)" }}>{label}</p>
-      {cta && <p style={{ fontFamily: "'Outfit',sans-serif", fontSize: ".72rem", fontWeight: 300, color: "rgba(241,235,219,.18)", marginTop: 6 }}>{cta}</p>}
+      <p style={{ fontFamily: "'Outfit',sans-serif", fontSize: ".88rem", fontWeight: 300, color: "rgba(241,235,219,.55)" }}>{label}</p>
+      {cta && <p style={{ fontFamily: "'Outfit',sans-serif", fontSize: ".72rem", fontWeight: 300, color: "rgba(241,235,219,.55)", marginTop: 6 }}>{cta}</p>}
     </div>
   );
 }
