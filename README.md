@@ -58,7 +58,7 @@ base passe par un nouveau fichier de migration.
 
 Principes de sécurité :
 
-- le navigateur ne peut **écrire** que dans `profiles` (sa propre ligne) et `cercles` ;
+- le navigateur ne peut **écrire** que dans `profiles` (sa propre ligne) ;
 - les paris passent par `POST /api/paris`, qui relit le candidat sur Wikidata
   (clé de service côté serveur) ;
 - les décès, les rangs (`victoires`) et les photos sont mis à jour par les crons.

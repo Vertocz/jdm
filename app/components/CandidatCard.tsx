@@ -14,7 +14,6 @@ interface CandidatCardProps {
     photo?: string;
   };
   showDescription?: boolean;
-  className?: string;
 }
 
 export default function CandidatCard({ candidat, showDescription = true }: CandidatCardProps) {

@@ -41,9 +41,7 @@ interface CandidatVivant {
   id: number;
   nom: string;
   ddn: string | null;
-  ddd: string | null;
   wikidata_id: string;
-  photo: string | null;
 }
 interface DecesDetecte {
   candidat: CandidatVivant;
@@ -277,7 +275,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   let vivants: CandidatVivant[];
   try {
     vivants = await fetchAllRows<CandidatVivant>((from, to) => supabase
-      .from('candidats').select('id, nom, ddn, ddd, wikidata_id, photo')
+      .from('candidats').select('id, nom, ddn, wikidata_id')
       .is('ddd', null).not('wikidata_id', 'is', null).neq('wikidata_id', '')
       .order('id').range(from, to));
   } catch (err) {

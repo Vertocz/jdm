@@ -23,16 +23,7 @@ export interface CandidatRecherche {
 
 export interface Pari {
   id: string;
-  mort: boolean;
   saison: number;
   created_at?: string | null;
-  candidat_id: number;
   candidats: Candidat;
-}
-
-export interface Profile {
-  user_id: string;
-  display_name: string;
-  alert_mes_candidats?: boolean;
-  alert_autres_candidats?: boolean;
 }

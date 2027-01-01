@@ -43,11 +43,12 @@ export default function SalleAttente() {
     return () => window.removeEventListener("resize", check);
   }, []);
   const [selected,      setSelected]      = useState<CandidatRecherche | null>(null);
+
   const yearInitialized = useRef(false);
 
   const loadParis = useCallback(async (userId: string) => {
     const { data, error: e } = await supabase.from("paris")
-      .select("id, mort, saison, created_at, candidat_id, candidats ( id, nom, ddn, ddd, description, photo, wikidata_id )")
+      .select("id, saison, created_at, candidats ( id, nom, ddn, ddd, description, photo, wikidata_id )")
       .eq("joueur", userId);
     if (e) throw e;
     const data_ = (data ?? []) as unknown as Pari[];

@@ -36,7 +36,6 @@ function photoUrl(f: string) {
   return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f.replace(/ /g, "_"))}`;
 }
 
-/* ── FIX 1 : roue crantée SVG ── */
 function GearIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
@@ -113,7 +112,7 @@ export default function HomePage() {
   const { requestReset, loading: resetLoading } = useResetPassword();
 
   const [personas,    setPersonas]    = useState<Persona[]>(FALLBACK);
-  const [renderTick,  setRenderTick]  = useState(0);
+  const [, setRenderTick] = useState(0);
   const [scrolled,    setScrolled]    = useState(false);
   const [burgerOpen,  setBurgerOpen]  = useState(false);
   const [authOpen,    setAuthOpen]    = useState(false);
@@ -262,7 +261,6 @@ export default function HomePage() {
   };
   const openAuth  = () => setAuthOpen(true);
   const closeAuth = () => setAuthOpen(false);
-  const handleSelect = (c: CandidatRecherche) => { setSearchOpen(false); setModalCand(c); };
 
   // ── Refs animation rAF ────────────────────────────────────────────────────
   const N_SLOTS     = 2;
@@ -327,7 +325,6 @@ export default function HomePage() {
         <SearchOverlay onSelect={c => setModalCand(c)} onClose={() => setSearchOpen(false)} />
       )}
 
-      {/* ── FIX 1 : <img> natif au lieu de <Image> → plus d'erreur d'hydratation ── */}
       <nav className={`h-nav${scrolled ? " scrolled" : ""}`}>
         {/* Logo */}
         <Link href="/" style={{ display: "flex", alignItems: "center", flexShrink: 0, opacity: 1, animation: "none" }}>
@@ -344,7 +341,7 @@ export default function HomePage() {
           <Link href="/regles"      className="h-nav-link">Règles</Link>
         </div>
 
-        {/* ── FIX 2 : roue crantée + déconnexion côté desktop ── */}
+        {/* ── Roue crantée + déconnexion côté desktop ── */}
         <div className="h-nav-actions">
           {user ? (
             <>
@@ -380,7 +377,7 @@ export default function HomePage() {
         </button>
       </nav>
 
-      {/* ── FIX 3 : menu mobile complet avec Paramètres + Déconnexion ── */}
+      {/* ── Menu mobile ── */}
       <div id="hMobileMenu" className={`h-mobile-menu${burgerOpen ? " open" : ""}`}>
         {[
           { href: "/",             label: "Accueil",    active: true  },

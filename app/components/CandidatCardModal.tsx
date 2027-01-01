@@ -57,13 +57,6 @@ export default function CandidatCardModal({
 
   const { display, fontSize, letterSpacing } = formatNomCarte(candidat.nom);
 
-  const ajouterPari = () => {
-    if (!user)        { setMessage("Tu dois être connecté pour ajouter un pari !"); return; }
-    if (!canAdd)      { setMessage("Tu as déjà 10 paris cette année !"); return; }
-    if (alreadyAdded) { setMessage("Tu as déjà parié sur ce candidat cette année !"); return; }
-    setShowConfirm(true);
-  };
-
   const confirmerAjout = async () => {
     setShowConfirm(false); setMessage("");
     const result = await addCandidat(candidat, currentYear);
@@ -192,7 +185,7 @@ export default function CandidatCardModal({
             <div style={{ width: 250, display: "flex", flexDirection: "column", gap: 8 }}>
               {showButton && (
                 <button
-                  onClick={ajouterPari}
+                  onClick={() => setShowConfirm(true)}
                   disabled={adding}
                   style={{
                     width: "100%", padding: "13px",

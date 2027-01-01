@@ -30,11 +30,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr">
       <head>
-        {/* iOS : nécessaire car Safari ignore partiellement le manifest */}
+        {/* iOS : Next n'émet que mobile-web-app-capable ; le reste vient de metadata */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="Le Jeu de la Mort" />
-        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
       </head>
       <body>
         <SuiviJoueur />

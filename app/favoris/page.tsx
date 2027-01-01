@@ -125,21 +125,17 @@ export default function Favoris() {
             <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, rgba(241,235,219,.08), transparent)" }} />
           </div>
 
-          <Podium entries={topYear} maxVotes={maxVotesYear} accent="year" screenW={screenW} />
+          <Podium entries={topYear} maxVotes={maxVotesYear} screenW={screenW} />
         </>
       )}
     </div>
   );
 }
 
-/* ── Cache scrollbar podium ─────────────────────────────────────────────── */
-/* Inline style scrollbarWidth:none gère Firefox, le style global gère WebKit */
-
 /* ── Podium ──────────────────────────────────────────────────────────────── */
-function Podium({ entries, maxVotes, accent = "alltime", screenW = 820 }: {
+function Podium({ entries, maxVotes, screenW = 820 }: {
   entries: Entry[];
   maxVotes: number;
-  accent?: "alltime" | "year";
   screenW?: number;
 }) {
   // Réordonne : [2e, 1er, 3e] pour l'effet podium
@@ -167,7 +163,7 @@ function Podium({ entries, maxVotes, accent = "alltime", screenW = 820 }: {
       justifyContent: "center",
       gap: gap,
     }}>
-      {order.map((entry, podiumPos) => {
+      {order.map((entry) => {
         // retrouver le rang réel (0, 1, 2)
         const rank = entries.indexOf(entry);
         const pct  = (entry.totalVotes / maxVotes) * 100;

@@ -34,16 +34,7 @@ function SearchResultCard({
       }}
     >
       <div
-        className="panini-card"
-        style={{ transition: "transform .3s cubic-bezier(.23,1,.32,1), box-shadow .3s ease" }}
-        onMouseOver={e => {
-          (e.currentTarget as HTMLElement).style.transform = "translateY(-10px) scale(1.025)";
-          (e.currentTarget as HTMLElement).style.boxShadow = "0 12px 40px rgba(219,135,143,.25), 0 30px 80px rgba(0,0,0,.5)";
-        }}
-        onMouseOut={e => {
-          (e.currentTarget as HTMLElement).style.transform = "";
-          (e.currentTarget as HTMLElement).style.boxShadow = "";
-        }}
+        className="panini-card carte-resultat" 
       >
         <div className="pc-bg" />
         <div className="pc-strip">
@@ -295,7 +286,7 @@ export default function SearchOverlay({
                 display: "flex",
                 flexWrap: "wrap",
                 gap: echelle < 1 ? 12 : 20,
-                justifyContent: "center",
+                justifyContent: echelle < 1 ? "flex-start" : "center",
                 padding: echelle < 1 ? "8px 16px 60px" : "16px 24px 60px",
                 maxWidth: 1200,
                 margin: "0 auto",

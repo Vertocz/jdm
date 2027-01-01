@@ -116,7 +116,7 @@ function AvatarGroup({ candidats, isFirst, etroit, onSelect }: {
   const overflow = candidats.length - max;
 
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: -6, flexWrap: "nowrap" }}>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "nowrap" }}>
       {/* Chevauchement léger grâce à margin-left négatif */}
       <div style={{ display: "flex", alignItems: "center", position: "relative" }}>
         {visible.map((c, i) => (
@@ -216,9 +216,9 @@ function ContenuClassement() {
       id: String(c.id),
       nom: c.nom,
       ddn: c.ddn ?? "",
-      ddd: c.ddd ?? null,        // ← null et non undefined
+      ddd: c.ddd ?? null,
       photo: c.photo ?? "",
-      description: c.description ?? "",   // ← description si dispo
+      description: c.description ?? "",
       wikidata_id: c.wikidata_id ?? String(c.id),
     } as any);
   };
@@ -283,7 +283,7 @@ function ContenuClassement() {
             <div style={{
               maxWidth: 700, margin: "40px auto 0", padding: "0 16px",
               display: "flex",
-              alignItems: "flex-end",   // ← tous alignés par le bas
+              alignItems: "flex-end",   // tous alignés par le bas
               justifyContent: "center",
               gap: 8,
             }}>

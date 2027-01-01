@@ -1,4 +1,5 @@
--- Le Jeu de la Mort — limite de 10 paris fiable et annulation d'un décès.
+-- Le Jeu de la Mort — limite de 10 paris fiable, annulation d'un décès et
+-- suppression de la table « cercles ».
 -- À lancer une fois dans Supabase (SQL Editor). Peut être relancé sans risque.
 
 -- 1. Limite de 10 paris : les ajouts d'un même joueur pour une même saison
@@ -39,3 +40,6 @@ $$;
 
 revoke execute on function public.annuler_deces(int, date) from public, anon, authenticated;
 grant execute on function public.annuler_deces(int, date), public.refresh_victoires(int) to service_role;
+
+-- 3. Table « cercles » : elle ne sert plus. Suppression définitive.
+drop table if exists public.cercles;

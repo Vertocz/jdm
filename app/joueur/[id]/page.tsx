@@ -53,7 +53,7 @@ export default function JoueurPage() {
 
       const { data } = await supabase
         .from("paris")
-        .select("id, mort, saison, created_at, candidat_id, candidats ( id, nom, ddn, ddd, description, photo )")
+        .select("id, saison, created_at, candidats ( id, nom, ddn, ddd, description, photo )")
         .eq("joueur", userId);
 
       const d = data ?? [];
@@ -272,11 +272,10 @@ function SectionHeader({ label, count, max, style: s = {} }: {
   );
 }
 
-function EmptySection({ label, cta }: { label: string; cta?: string }) {
+function EmptySection({ label }: { label: string }) {
   return (
     <div style={{ textAlign: "center", padding: "32px 0", borderRadius: 16, background: "rgba(241,235,219,.02)", border: "1px dashed rgba(241,235,219,.08)", marginBottom: 8 }}>
       <p style={{ fontFamily: "'Outfit',sans-serif", fontSize: ".88rem", fontWeight: 300, color: "rgba(241,235,219,.55)" }}>{label}</p>
-      {cta && <p style={{ fontFamily: "'Outfit',sans-serif", fontSize: ".72rem", fontWeight: 300, color: "rgba(241,235,219,.55)", marginTop: 6 }}>{cta}</p>}
     </div>
   );
 }
