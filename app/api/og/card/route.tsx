@@ -206,7 +206,7 @@ export async function GET(request: NextRequest) {
                 >
                   Naissance
                 </div>
-                <div style={{ display: 'flex', fontSize: 22.4, fontWeight: 500, color: 'rgba(241,235,219,0.85)', lineHeight: 1 }}>
+                <div style={{ display: 'flex', fontSize: 19.84, fontWeight: 500, color: 'rgba(241,235,219,0.85)', lineHeight: 1 }}>
                   {formatDate(ddn)}
                 </div>
               </div>
@@ -227,7 +227,7 @@ export async function GET(request: NextRequest) {
                     >
                       Décès
                     </div>
-                    <div style={{ display: 'flex', fontSize: 22.4, fontWeight: 500, color: 'rgba(241,235,219,0.85)', lineHeight: 1 }}>
+                    <div style={{ display: 'flex', fontSize: 19.84, fontWeight: 500, color: 'rgba(241,235,219,0.85)', lineHeight: 1 }}>
                       {formatDate(ddd)}
                     </div>
                   </div>

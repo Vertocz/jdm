@@ -235,9 +235,12 @@
 }
 
 .panini-card .pc-serial {
-  position: absolute; left: 0; bottom: 10px; width: var(--strip-w);
+  /* centré entre le liseré intérieur (3px + 1px) et le bord droit de la bande */
+  position: absolute; left: 4px; bottom: 10px; width: calc(var(--strip-w) - 4px);
   text-align: center;
-  font-family: 'Space Mono', monospace; font-size: .4rem;
+  font-family: 'Space Mono', monospace;
+  /* Réduit par transform : certains navigateurs mobiles imposent 8px minimum */
+  font-size: 8px; transform: scale(.72);
   color: rgba(255,255,255,.3); z-index: 4;
 }
 
@@ -304,6 +307,8 @@
   background: linear-gradient(135deg, #c8af5a 0%, #a08c3a 100%);
   box-shadow: 0 3px 14px rgba(200,175,90,.4), 0 0 0 2px rgba(255,255,255,.06);
 }
+/* Deux dates côte à côte : un peu plus petites pour tenir dans le cadre */
+.panini-card.dead .pc-date-val { font-size: .62rem; }
 .panini-card.dead .pc-age {
   color: rgba(200,175,90,.7);
 }
