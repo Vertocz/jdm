@@ -5,9 +5,10 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useSupabaseAuth } from "@/app/hooks/useSupabaseAuth";
 import { useSearchCandidats } from "@/app/hooks/useSearchCandidats";
+import SelecteurAnnees from "@/app/components/SelecteurAnnees";
 import CandidatCard from "@/app/components/CandidatCard";
 import CandidatCardModal from "@/app/components/CandidatCardModal";
-import { calculAge, pointsPourAge, formatNomCarte, formatFr, pariGagnant, pariEnCours, saisonEnCours } from "@/utils/fonctions";
+import { coupDePoker as trouverCoupDePoker, calculAge, pointsPourAge, formatNomCarte, formatFr, pariGagnant, pariEnCours, saisonEnCours } from "@/utils/fonctions";
 import { Pari, CandidatRecherche } from "@/types";
 
 /* ══ Carte de résultat de recherche (style panini complet) ═══════════════ */
@@ -316,6 +317,9 @@ function SearchOverlay({
 }
 
 /* ══ PAGE PRINCIPALE ═════════════════════════════════════════════════════ */
+/** Nombre maximum de paris en cours par saison. */
+const MAX_PARIS = 10;
+
 export default function SalleAttente() {
   const { user, loading: authLoading } = useSupabaseAuth();
   const [profile,              setProfile]              = useState<{ display_name: string } | null>(null);
@@ -406,20 +410,22 @@ export default function SalleAttente() {
   const gagnants       = parisForYear.filter(p => pariGagnant(p, p.candidats));
   const enCoursAvecAge = enCours.map(p => ({ ...p, age: calculAge(p.candidats.ddn, p.candidats.ddd) }));
   const totalPoints    = gagnants.reduce((s, p) => s + pointsPourAge(calculAge(p.candidats.ddn, p.candidats.ddd)), 0);
-  const coupDePoker    = enCoursAvecAge.length > 0 ? enCoursAvecAge.reduce((y, p) => ((p.age ?? 999) < (y.age ?? 999) ? p : y)) : null;
+  const coupDePoker    = trouverCoupDePoker(enCoursAvecAge);
   const moyenneAge     = enCoursAvecAge.length > 0 ? Math.round(enCoursAvecAge.reduce((s, p) => s + (p.age ?? 0), 0) / enCoursAvecAge.length) : 0;
   // Les nouveaux paris vont toujours sur la saison du jour, même si l'onglet
   // affiché est une saison passée ou si la page est restée ouverte à minuit.
   const saison         = saisonEnCours();
   const parisSaison    = paris.filter(p => p.saison === saison);
   const actifsSaison   = parisSaison.filter(p => pariEnCours(p, p.candidats)).length;
+  // Un pari gagnant libère une place : seuls les paris en cours comptent.
+  const salleComplete  = actifsSaison >= MAX_PARIS;
   const existingIds    = parisSaison.map(p => p.candidats?.wikidata_id).filter(Boolean) as string[];
 
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
 
       {/* ── OVERLAY DE RECHERCHE ── */}
-      {searchOpen && (
+      {searchOpen && !salleComplete && (
         <SearchOverlay
           onSelect={c => setSelected(c)}
           onClose={() => setSearchOpen(false)}
@@ -464,43 +470,20 @@ export default function SalleAttente() {
           </div>
         )}
 
-        <div style={{ display:"flex", flexWrap:"wrap", gap:8, justifyContent:"center", marginBottom:32, padding:"0 16px" }}>
-          {years.map(y => {
-            const isWon    = victoiresSaisons.has(y);
-            const isActive = y === selectedYear;
-            return (
-              <button key={y} onClick={() => setSelectedYear(y)} style={{
-                padding: "7px 18px", borderRadius: 30, cursor: "pointer", flexShrink: 0,
-                fontFamily: "'Outfit',sans-serif", fontSize: ".7rem",
-                fontWeight: isWon ? 700 : 500,
-                letterSpacing: "1.5px", textTransform: "uppercase",
-                border: isActive
-                  ? `1px solid ${isWon ? "rgba(200,175,90,.8)" : "rgba(219,135,143,.7)"}`
-                  : `1px solid ${isWon ? "rgba(200,175,90,.35)" : "rgba(241,235,219,.15)"}`,
-                background: isActive
-                  ? (isWon ? "rgba(200,175,90,.15)" : "rgba(219,135,143,.15)")
-                  : (isWon ? "rgba(200,175,90,.07)" : "transparent"),
-                color: isWon
-                  ? "rgba(200,175,90,.9)"
-                  : (isActive ? "var(--rose)" : "rgba(241,235,219,.4)"),
-                transition: "all .22s ease",
-              }}>{y}</button>
-            );
-          })}
-        </div>
+        <SelecteurAnnees annees={years} annee={selectedYear} onChange={setSelectedYear} anneesGagnees={victoiresSaisons} />
       </div>
 
       {/* ── STATS ── grille responsive ── */}
       <div style={{
         display: "grid",
-        gridTemplateColumns: coupDePoker ? "1fr 1fr" : "1fr 1fr",
+        gridTemplateColumns: "1fr 1fr",
         gap: 10,
         maxWidth: 500,
         margin: "0 auto 36px",
         padding: "0 16px",
       }}>
         <StatTile value={totalPoints} label={`Pt${totalPoints > 1 ? "s" : ""} en ${selectedYear}`} accent />
-        <StatTile value={moyenneAge ? `${moyenneAge} ans` : "—"} label="Moyenne d\'âge" />
+        <StatTile value={moyenneAge ? `${moyenneAge} ans` : "—"} label="Moyenne d'âge" />
         {coupDePoker && (
           <StatTile
             value={coupDePoker.candidats.nom.split(" ").slice(-1)[0]}
@@ -511,52 +494,54 @@ export default function SalleAttente() {
         )}
       </div>
 
-      {/* ── BOUTON RECHERCHE ── */}
-      <div style={{ maxWidth: 480, margin: "0 auto 52px", padding: "0 20px" }}>
-        <p style={{
-          fontFamily: "'Outfit', sans-serif",
-          fontSize: ".6rem", fontWeight: 300,
-          letterSpacing: "3px", textTransform: "uppercase",
-          color: "rgba(241,235,219,.25)",
-          textAlign: "center", marginBottom: 12,
-        }}>
-          Ajouter un candidat
-        </p>
-        <button
-          onClick={() => setSearchOpen(true)}
-          style={{
-            width: "100%", padding: "16px 20px",
-            display: "flex", alignItems: "center", justifyContent: "space-between",
-            fontFamily: "'Outfit', sans-serif", fontSize: ".9rem", fontWeight: 400,
-            background: "rgba(241,235,219,.04)",
-            border: "1px solid rgba(241,235,219,.12)",
-            borderRadius: 40, color: "rgba(241,235,219,.3)",
-            cursor: "pointer",
-            transition: "border-color .2s, background .2s, color .2s",
-          }}
-          onMouseOver={e => {
-            const el = e.currentTarget;
-            el.style.borderColor = "rgba(219,135,143,.45)";
-            el.style.background  = "rgba(241,235,219,.06)";
-            el.style.color       = "rgba(241,235,219,.5)";
-          }}
-          onMouseOut={e => {
-            const el = e.currentTarget;
-            el.style.borderColor = "rgba(241,235,219,.12)";
-            el.style.background  = "rgba(241,235,219,.04)";
-            el.style.color       = "rgba(241,235,219,.3)";
-          }}
-        >
-          <span>Rechercher une personnalité vivante…</span>
-          <span style={{ color: "rgba(241,235,219,.2)", fontSize: "1.1rem" }}>⌕</span>
-        </button>
-      </div>
+      {/* ── BOUTON RECHERCHE ── masqué quand la salle est complète ── */}
+      {!salleComplete && (
+        <div style={{ maxWidth: 480, margin: "0 auto 52px", padding: "0 20px" }}>
+          <p style={{
+            fontFamily: "'Outfit', sans-serif",
+            fontSize: ".6rem", fontWeight: 300,
+            letterSpacing: "3px", textTransform: "uppercase",
+            color: "rgba(241,235,219,.25)",
+            textAlign: "center", marginBottom: 12,
+          }}>
+            Ajouter un candidat
+          </p>
+          <button
+            onClick={() => setSearchOpen(true)}
+            style={{
+              width: "100%", padding: "16px 20px",
+              display: "flex", alignItems: "center", justifyContent: "space-between",
+              fontFamily: "'Outfit', sans-serif", fontSize: ".9rem", fontWeight: 400,
+              background: "rgba(241,235,219,.04)",
+              border: "1px solid rgba(241,235,219,.12)",
+              borderRadius: 40, color: "rgba(241,235,219,.3)",
+              cursor: "pointer",
+              transition: "border-color .2s, background .2s, color .2s",
+            }}
+            onMouseOver={e => {
+              const el = e.currentTarget;
+              el.style.borderColor = "rgba(219,135,143,.45)";
+              el.style.background  = "rgba(241,235,219,.06)";
+              el.style.color       = "rgba(241,235,219,.5)";
+            }}
+            onMouseOut={e => {
+              const el = e.currentTarget;
+              el.style.borderColor = "rgba(241,235,219,.12)";
+              el.style.background  = "rgba(241,235,219,.04)";
+              el.style.color       = "rgba(241,235,219,.3)";
+            }}
+          >
+            <span>Rechercher une personnalité vivante…</span>
+            <span style={{ color: "rgba(241,235,219,.2)", fontSize: "1.1rem" }}>⌕</span>
+          </button>
+        </div>
+      )}
 
       {/* ── CARTES ── */}
       <div style={{ padding: "0 24px 60px", maxWidth: 1200, margin: "0 auto" }}>
-        <SectionHeader label="Paris en cours" count={enCours.length} max={10} />
+        <SectionHeader label="Paris en cours" count={enCours.length} max={MAX_PARIS} />
         {enCours.length === 0 ? (
-          <EmptySection label={`Aucun pari en cours pour ${selectedYear}.`} cta="Clique sur le champ ci-dessus pour ajouter une personnalité." />
+          <EmptySection label={`Aucun pari en cours pour ${selectedYear}.`} cta={salleComplete ? undefined : "Clique sur le champ ci-dessus pour ajouter une personnalité."} />
         ) : (
           <CardGrid items={enCours.map(p => p.candidats)} screenW={screenW} />
         )}

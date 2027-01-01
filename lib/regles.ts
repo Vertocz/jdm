@@ -71,3 +71,18 @@ export function pariEnCours(pari: { saison: number }, candidat: { ddd: string | 
   const ddd = candidat?.ddd;
   return !ddd || annee(ddd) > pari.saison;
 }
+
+/** Écart d'âge minimal avec le deuxième plus jeune pour parler de « coup de poker ». */
+export const ECART_COUP_DE_POKER = 5;
+
+/**
+ * Le candidat nettement plus jeune que tous les autres de la salle d'attente,
+ * ou null si personne ne se détache (ou s'il n'y a pas de quoi comparer).
+ */
+export function coupDePoker<T extends { age: number | null }>(paris: T[]): T | null {
+  const tries = paris
+    .filter((p): p is T & { age: number } => p.age !== null)
+    .sort((a, b) => a.age - b.age);
+  if (tries.length < 2) return null;
+  return tries[1].age - tries[0].age >= ECART_COUP_DE_POKER ? tries[0] : null;
+}
