@@ -81,8 +81,10 @@ export default function Header() {
         <div className="h-nav-links" style={{ opacity: 1, animation: "none" }}>
           {[
             { href: "/",             label: "Accueil"     },
-            ...(user ? [{ href: "/salle-attente", label: "Ma salle" }] : []),
-            { href: "/classement",   label: "Classement"  },
+            ...(user ? [
+              { href: "/salle-attente", label: "Ma salle"   },
+              { href: "/classement",    label: "Classement" },
+            ] : []),
             { href: "/favoris",      label: "Favoris"     },
             { href: "/in-memoriam",  label: "In Memoriam" },
           ].map(({ href, label }) => (
@@ -135,8 +137,8 @@ export default function Header() {
           { href: "/",              label: "Accueil"     },
           ...(user ? [
             { href: "/salle-attente", label: "Ma salle"  },
+            { href: "/classement",    label: "Classement" },
           ] : []),
-          { href: "/classement",    label: "Classement"  },
           { href: "/favoris",       label: "Favoris"     },
           { href: "/in-memoriam",   label: "In Memoriam" },
           ...(user ? [

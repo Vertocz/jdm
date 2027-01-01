@@ -416,7 +416,7 @@ export default function HomePage() {
         <div className="h-nav-links">
           <Link href="/"            className="h-nav-link active">Accueil</Link>
           {user && <Link href="/salle-attente" className="h-nav-link">Ma salle</Link>}
-          <Link href="/classement"  className="h-nav-link">Classement</Link>
+          {user && <Link href="/classement" className="h-nav-link">Classement</Link>}
           <Link href="/favoris"     className="h-nav-link">Favoris</Link>
           <Link href="/in-memoriam" className="h-nav-link">In Memoriam</Link>
         </div>
@@ -461,7 +461,7 @@ export default function HomePage() {
       <div id="hMobileMenu" className={`h-mobile-menu${burgerOpen ? " open" : ""}`}>
         {[
           { href: "/",             label: "Accueil",    active: true  },
-          { href: "/classement",   label: "Classement", active: false },
+          ...(user ? [{ href: "/classement", label: "Classement", active: false }] : []),
           { href: "/in-memoriam",  label: "In Memoriam",active: false },
           { href: "/favoris",      label: "Favoris",    active: false },
           ...(user ? [

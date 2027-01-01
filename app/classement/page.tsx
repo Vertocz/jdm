@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
+import { useSupabaseAuth } from "@/app/hooks/useSupabaseAuth";
 import CandidatCardModal from "@/app/components/CandidatCardModal";
 import { CandidatRecherche } from "@/types";
 
@@ -141,7 +142,22 @@ function AvatarGroup({ candidats, isFirst, onSelect }: {
 }
 
 /* ── Page principale ──────────────────────────────────────────────────────── */
+/** Le classement est réservé aux joueurs connectés. */
 export default function Classement() {
+  const { user, loading } = useSupabaseAuth();
+
+  if (loading) return <div className="page-loading">Chargement…</div>;
+  if (!user) return (
+    <div className="page-wrapper">
+      <div className="page-container">
+        <p className="empty-state">Connecte-toi pour voir le classement.</p>
+      </div>
+    </div>
+  );
+  return <ContenuClassement />;
+}
+
+function ContenuClassement() {
   const [cl,      setCl]      = useState<Record<number, Score[]>>({});
   const [years,   setYears]   = useState<number[]>([]);
   const [year,    setYear]    = useState<number | null>(null);
