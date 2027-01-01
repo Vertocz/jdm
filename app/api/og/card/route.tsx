@@ -191,7 +191,7 @@ export async function GET(request: NextRequest) {
 
           {/* .pc-info */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '0 24px 26px 22px', marginTop: 'auto' }}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <div
                   style={{
@@ -210,7 +210,12 @@ export async function GET(request: NextRequest) {
                   {formatDate(ddn)}
                 </div>
               </div>
-              <div style={{ display: 'flex', fontSize: 17.6, color: 'rgba(219,135,143,0.3)', marginTop: 18 }}>→</div>
+              {/* Dessinée, comme FlecheDates : centrée sur la ligne des dates */}
+              <div style={{ display: 'flex', alignItems: 'center', height: 19.84 }}>
+                <svg width="20" height="13" viewBox="0 0 12 8" fill="none" stroke="rgba(219,135,143,0.8)" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M1 4h10M8 1l3 3-3 3" />
+                </svg>
+              </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <div
                   style={{
