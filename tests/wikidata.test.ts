@@ -42,6 +42,7 @@ describe("entityToPersonne", () => {
     const p = entityToPersonne("Q1", {
       labels: { fr: { value: "X" } },
       claims: {
+        P31: [{ rank: "normal", mainsnak: { datavalue: { value: { id: "Q5" } } } }],
         P569: [{ rank: "normal", mainsnak: { datavalue: { value: { time: "+1930-01-30T00:00:00Z", precision: 11 } } } }],
         P570: [{ rank: "normal", mainsnak: {} }],
       },

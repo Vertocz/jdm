@@ -4,317 +4,14 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useSupabaseAuth } from "@/app/hooks/useSupabaseAuth";
-import { useSearchCandidats } from "@/app/hooks/useSearchCandidats";
+import InvitationConnexion from "@/app/components/InvitationConnexion";
+import { ecrireAnnee, lireAnnee } from "@/lib/anneeUrl";
+import SearchOverlay from "@/app/components/SearchOverlay";
 import SelecteurAnnees from "@/app/components/SelecteurAnnees";
 import CandidatCard from "@/app/components/CandidatCard";
 import CandidatCardModal from "@/app/components/CandidatCardModal";
-import { coupDePoker as trouverCoupDePoker, calculAge, pointsPourAge, formatNomCarte, formatFr, pariGagnant, pariEnCours, saisonEnCours } from "@/utils/fonctions";
+import { coupDePoker as trouverCoupDePoker, calculAge, pointsPourAge, pariGagnant, pariEnCours, saisonEnCours } from "@/utils/fonctions";
 import { Pari, CandidatRecherche } from "@/types";
-
-/* ══ Carte de résultat de recherche (style panini complet) ═══════════════ */
-function SearchResultCard({
-  candidat,
-  onClick,
-  animDelay,
-}: {
-  candidat: CandidatRecherche;
-  onClick: () => void;
-  animDelay: number;
-}) {
-  const age  = calculAge(candidat.ddn, null);
-  const pts  = pointsPourAge(age);
-  const { display, fontSize, letterSpacing } = formatNomCarte(candidat.nom);
-  const photoUrl = candidat.photo
-    ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(candidat.photo.replace(/ /g, "_"))}`
-    : null;
-
-  return (
-    <div
-      onClick={onClick}
-      style={{
-        cursor: "pointer",
-        opacity: 0,
-        transform: "translateY(20px) scale(.96)",
-        animation: `srCardIn .35s cubic-bezier(.23,1,.32,1) ${animDelay}ms forwards`,
-      }}
-    >
-      <div
-        className="panini-card"
-        style={{ transition: "transform .3s cubic-bezier(.23,1,.32,1), box-shadow .3s ease" }}
-        onMouseOver={e => {
-          (e.currentTarget as HTMLElement).style.transform = "translateY(-10px) scale(1.025)";
-          (e.currentTarget as HTMLElement).style.boxShadow = "0 12px 40px rgba(219,135,143,.25), 0 30px 80px rgba(0,0,0,.5)";
-        }}
-        onMouseOut={e => {
-          (e.currentTarget as HTMLElement).style.transform = "";
-          (e.currentTarget as HTMLElement).style.boxShadow = "";
-        }}
-      >
-        <div className="pc-bg" />
-        <div className="pc-strip">
-          <span className="pc-vname" style={{ fontSize, letterSpacing }}>{display}</span>
-        </div>
-        <span className="pc-serial">#{String(candidat.wikidata_id?.replace("Q","")).padStart(4,"0")}</span>
-
-        <div className="pc-photo-zone">
-          <div className="pc-placeholder" id={`sr-ph-${candidat.id}`}>◆</div>
-          {photoUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={photoUrl}
-              alt={candidat.nom}
-              onLoad={e => {
-                (e.target as HTMLImageElement).style.display = "block";
-                const ph = document.getElementById(`sr-ph-${candidat.id}`);
-                if (ph) ph.style.display = "none";
-              }}
-              onError={e => { (e.target as HTMLImageElement).style.display = "none"; }}
-              style={{
-                display: "none", position: "absolute", inset: 0,
-                width: "100%", height: "100%",
-                objectFit: "cover", objectPosition: "center top",
-              }}
-            />
-          )}
-        </div>
-
-        <div className="pc-pts">
-          <span className="pn">{pts}</span>
-          <span className="pl">pts</span>
-        </div>
-
-        <div className="pc-info">
-          <div className="pc-dates">
-            <div className="pc-date-item">
-              <span className="pc-date-lbl">Naissance</span>
-              <span className="pc-date-val">{formatFr(candidat.ddn)}</span>
-            </div>
-          </div>
-          {age !== null && <div className="pc-age">{age} ans</div>}
-          {candidat.description && (
-            <p style={{
-              fontFamily: "'Outfit', sans-serif",
-              fontSize: ".5rem", fontWeight: 300,
-              color: "rgba(241,235,219,.38)",
-              fontStyle: "italic", lineHeight: 1.4,
-              marginTop: 3,
-              overflow: "hidden",
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-            } as React.CSSProperties}>
-              {candidat.description.charAt(0).toUpperCase() + candidat.description.slice(1)}
-            </p>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ══ OVERLAY DE RECHERCHE ════════════════════════════════════════════════ */
-function SearchOverlay({
-  onSelect,
-  onClose,
-}: {
-  onSelect: (c: CandidatRecherche) => void;
-  onClose: () => void;
-}) {
-  const [query, setQuery] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-  const { suggestions, loading } = useSearchCandidats(query);
-
-  useEffect(() => {
-    // Focus auto sur le champ dès l'ouverture
-    const t = setTimeout(() => inputRef.current?.focus(), 50);
-    return () => clearTimeout(t);
-  }, []);
-
-  // Echap pour fermer
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [onClose]);
-
-  const handleSelect = (c: CandidatRecherche) => {
-    onSelect(c);
-    onClose();
-  };
-
-  const hasQuery    = query.trim().length >= 2;
-  const hasResults  = suggestions.length > 0;
-
-  return (
-    <>
-      <style>{`
-        @keyframes srOverlayIn {
-          from { opacity: 0; }
-          to   { opacity: 1; }
-        }
-        @keyframes srPanelIn {
-          from { opacity: 0; transform: translateY(-16px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes srCardIn {
-          from { opacity: 0; transform: translateY(20px) scale(.96); }
-          to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .sr-input:focus { outline: none; }
-        .sr-input::placeholder { color: rgba(241,235,219,.25); }
-        .sr-input:-webkit-autofill { -webkit-box-shadow: 0 0 0 999px rgba(13,13,24,0) inset !important; }
-      `}</style>
-
-      {/* Backdrop */}
-      <div
-        onClick={onClose}
-        style={{
-          position: "fixed", inset: 0, zIndex: 800,
-          background: "rgba(8,8,16,.92)",
-          backdropFilter: "blur(12px)",
-          animation: "srOverlayIn .25s ease forwards",
-        }}
-      />
-
-      {/* Panel */}
-      <div
-        style={{
-          position: "fixed", top: 0, left: 0, right: 0, zIndex: 900,
-          display: "flex", flexDirection: "column", alignItems: "center",
-          paddingTop: 80,
-          animation: "srPanelIn .3s cubic-bezier(.23,1,.32,1) forwards",
-          pointerEvents: "none",
-        }}
-      >
-        {/* Champ de recherche géant */}
-        <div
-          style={{
-            width: "100%", maxWidth: 680,
-            padding: "0 24px",
-            pointerEvents: "auto",
-          }}
-          onClick={e => e.stopPropagation()}
-        >
-          <div style={{ position: "relative" }}>
-            {/* Requête en grand en filigrane */}
-            {query && (
-              <div style={{
-                position: "absolute",
-                top: "50%", left: 0, right: 48,
-                transform: "translateY(-50%)",
-                fontFamily: "'Outfit', sans-serif",
-                fontSize: "clamp(2.5rem, 8vw, 5rem)",
-                fontWeight: 900,
-                letterSpacing: "-2px",
-                color: "rgba(241,235,219,.04)",
-                pointerEvents: "none",
-                userSelect: "none",
-                overflow: "hidden",
-                whiteSpace: "nowrap",
-                textOverflow: "clip",
-              }}>
-                {query}
-              </div>
-            )}
-
-            <input
-              ref={inputRef}
-              className="sr-input"
-              type="text"
-              value={query}
-              onChange={e => setQuery(e.target.value)}
-              placeholder="Rechercher une personnalité vivante…"
-              autoComplete="off"
-              style={{
-                width: "100%",
-                padding: "20px 56px 20px 0",
-                fontFamily: "'Outfit', sans-serif",
-                fontSize: "clamp(1.4rem, 4vw, 2.2rem)",
-                fontWeight: 700,
-                letterSpacing: "-0.5px",
-                background: "transparent",
-                border: "none",
-                borderBottom: "2px solid rgba(219,135,143,.4)",
-                color: "var(--cream)",
-                caretColor: "var(--rose)",
-              }}
-            />
-
-            {/* Indicateur de chargement / icône */}
-            <div style={{
-              position: "absolute", right: 4, top: "50%",
-              transform: "translateY(-50%)",
-            }}>
-              {loading ? (
-                <div style={{
-                  width: 20, height: 20,
-                  border: "2px solid rgba(219,135,143,.25)",
-                  borderTopColor: "var(--rose)",
-                  borderRadius: "50%",
-                  animation: "hSpin .7s linear infinite",
-                }} />
-              ) : (
-                <span style={{ color: "rgba(241,235,219,.2)", fontSize: "1.4rem" }}>⌕</span>
-              )}
-            </div>
-          </div>
-
-          {/* Hint sous la barre */}
-          <p style={{
-            fontFamily: "'Outfit', sans-serif",
-            fontSize: ".62rem", fontWeight: 300,
-            letterSpacing: "2px", textTransform: "uppercase",
-            color: "rgba(241,235,219,.2)",
-            marginTop: 10,
-            textAlign: "right",
-          }}>
-            Échap pour fermer
-          </p>
-        </div>
-
-        {/* Résultats en cartes */}
-        {hasQuery && (
-          <div
-            style={{ pointerEvents: "auto", width: "100%", marginTop: 32 }}
-            onClick={e => e.stopPropagation()}
-          >
-            {hasResults ? (
-              <div style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: 20,
-                justifyContent: "center",
-                padding: "0 24px 60px",
-                maxWidth: 1200,
-                margin: "0 auto",
-              }}>
-                {suggestions.map((c, i) => (
-                  <SearchResultCard
-                    key={c.id}
-                    candidat={c}
-                    onClick={() => handleSelect(c)}
-                    animDelay={i * 60}
-                  />
-                ))}
-              </div>
-            ) : !loading && (
-              <p style={{
-                fontFamily: "'Outfit', sans-serif",
-                fontSize: ".78rem", fontWeight: 300,
-                letterSpacing: "2px", textTransform: "uppercase",
-                color: "rgba(241,235,219,.25)",
-                textAlign: "center",
-                marginTop: 40,
-              }}>
-                Aucune personnalité vivante trouvée
-              </p>
-            )}
-          </div>
-        )}
-      </div>
-    </>
-  );
-}
 
 /* ══ PAGE PRINCIPALE ═════════════════════════════════════════════════════ */
 /** Nombre maximum de paris en cours par saison. */
@@ -330,6 +27,12 @@ export default function SalleAttente() {
   const [years,         setYears]         = useState<number[]>([]);
   const [loading,       setLoading]       = useState(true);
   const [error,         setError]         = useState<string | null>(null);
+  const [confirmation,  setConfirmation]  = useState<string | null>(null);
+  useEffect(() => {
+    if (!confirmation) return;
+    const t = setTimeout(() => setConfirmation(null), 4000);
+    return () => clearTimeout(t);
+  }, [confirmation]);
   const [searchOpen,    setSearchOpen]    = useState(false);
   const [screenW,      setScreenW]      = useState(800);
 
@@ -340,11 +43,12 @@ export default function SalleAttente() {
     return () => window.removeEventListener("resize", check);
   }, []);
   const [selected,      setSelected]      = useState<CandidatRecherche | null>(null);
+
   const yearInitialized = useRef(false);
 
   const loadParis = useCallback(async (userId: string) => {
     const { data, error: e } = await supabase.from("paris")
-      .select("id, mort, saison, created_at, candidat_id, candidats ( id, nom, ddn, ddd, description, photo, wikidata_id )")
+      .select("id, saison, created_at, candidats ( id, nom, ddn, ddd, description, photo, wikidata_id )")
       .eq("joueur", userId);
     if (e) throw e;
     const data_ = (data ?? []) as unknown as Pari[];
@@ -353,7 +57,7 @@ export default function SalleAttente() {
     const uy = [...new Set(data_.map(p => p.saison))].sort((a, b) => b - a);
     if (!uy.includes(cur)) uy.unshift(cur);
     setYears(uy);
-    if (!yearInitialized.current) { setSelectedYear(cur); yearInitialized.current = true; }
+    if (!yearInitialized.current) { setSelectedYear(lireAnnee(uy, cur)); yearInitialized.current = true; }
   }, []);
 
   const doInit = useCallback(async (userId: string) => {
@@ -385,6 +89,7 @@ export default function SalleAttente() {
   }, [authLoading, user, doInit]);
 
   const handleAdded = async () => {
+    setConfirmation(selected?.nom ?? null);
     setSelected(null);
     setSelectedYear(saisonEnCours());
     if (user) { try { await loadParis(user.id); } catch {} }
@@ -398,11 +103,7 @@ export default function SalleAttente() {
     </div>
   );
   if (!user) return (
-    <div style={{ minHeight: "100vh", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <p style={{ fontFamily:"'Outfit',sans-serif", color:"rgba(241,235,219,.35)", fontSize:".88rem" }}>
-        Tu dois être connecté pour voir cette page.
-      </p>
-    </div>
+    <InvitationConnexion texte="Connecte-toi pour retrouver ta salle d'attente." />
   );
 
   const parisForYear   = paris.filter(p => p.saison === selectedYear);
@@ -419,13 +120,20 @@ export default function SalleAttente() {
   const actifsSaison   = parisSaison.filter(p => pariEnCours(p, p.candidats)).length;
   // Un pari gagnant libère une place : seuls les paris en cours comptent.
   const salleComplete  = actifsSaison >= MAX_PARIS;
+  // Les ajouts vont dans la saison en cours : rien à ajouter depuis une saison passée.
+  const peutAjouter    = !salleComplete && selectedYear === saison;
   const existingIds    = parisSaison.map(p => p.candidats?.wikidata_id).filter(Boolean) as string[];
 
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
 
+      {/* ── Pari enregistré ── */}
+      <div role="status" className={`pari-ok${confirmation ? " visible" : ""}`}>
+        {confirmation && <><b>{confirmation}</b> rejoint ta salle d&apos;attente. <span>{actifsSaison}/{MAX_PARIS}</span></>}
+      </div>
+
       {/* ── OVERLAY DE RECHERCHE ── */}
-      {searchOpen && !salleComplete && (
+      {searchOpen && peutAjouter && (
         <SearchOverlay
           onSelect={c => setSelected(c)}
           onClose={() => setSearchOpen(false)}
@@ -447,9 +155,9 @@ export default function SalleAttente() {
           <div style={{ marginBottom: 28 }}>
             <p style={{
               fontFamily: "'Outfit', sans-serif",
-              fontSize: ".65rem", fontWeight: 300,
+              fontSize: ".7rem", fontWeight: 300,
               letterSpacing: "5px", textTransform: "uppercase",
-              color: "rgba(219,135,143,.5)", marginBottom: victoiresClassement > 0 ? 8 : 0,
+              color: "rgba(219,135,143,.8)", marginBottom: victoiresClassement > 0 ? 8 : 0,
             }}>
               {profile.display_name}
             </p>
@@ -470,7 +178,7 @@ export default function SalleAttente() {
           </div>
         )}
 
-        <SelecteurAnnees annees={years} annee={selectedYear} onChange={setSelectedYear} anneesGagnees={victoiresSaisons} />
+        <SelecteurAnnees annees={years} annee={selectedYear} onChange={a => { setSelectedYear(a); ecrireAnnee(a); }} anneesGagnees={victoiresSaisons} />
       </div>
 
       {/* ── STATS ── grille responsive ── */}
@@ -494,14 +202,14 @@ export default function SalleAttente() {
         )}
       </div>
 
-      {/* ── BOUTON RECHERCHE ── masqué quand la salle est complète ── */}
-      {!salleComplete && (
+      {/* ── BOUTON RECHERCHE ── masqué si la salle est complète ou la saison passée ── */}
+      {peutAjouter && (
         <div style={{ maxWidth: 480, margin: "0 auto 52px", padding: "0 20px" }}>
           <p style={{
             fontFamily: "'Outfit', sans-serif",
-            fontSize: ".6rem", fontWeight: 300,
+            fontSize: ".7rem", fontWeight: 300,
             letterSpacing: "3px", textTransform: "uppercase",
-            color: "rgba(241,235,219,.25)",
+            color: "rgba(241,235,219,.55)",
             textAlign: "center", marginBottom: 12,
           }}>
             Ajouter un candidat
@@ -514,7 +222,7 @@ export default function SalleAttente() {
               fontFamily: "'Outfit', sans-serif", fontSize: ".9rem", fontWeight: 400,
               background: "rgba(241,235,219,.04)",
               border: "1px solid rgba(241,235,219,.12)",
-              borderRadius: 40, color: "rgba(241,235,219,.3)",
+              borderRadius: 40, color: "rgba(241,235,219,.55)",
               cursor: "pointer",
               transition: "border-color .2s, background .2s, color .2s",
             }}
@@ -532,7 +240,7 @@ export default function SalleAttente() {
             }}
           >
             <span>Rechercher une personnalité vivante…</span>
-            <span style={{ color: "rgba(241,235,219,.2)", fontSize: "1.1rem" }}>⌕</span>
+            <span style={{ color: "rgba(241,235,219,.55)", fontSize: "1.1rem" }}>⌕</span>
           </button>
         </div>
       )}
@@ -541,7 +249,7 @@ export default function SalleAttente() {
       <div style={{ padding: "0 24px 60px", maxWidth: 1200, margin: "0 auto" }}>
         <SectionHeader label="Paris en cours" count={enCours.length} max={MAX_PARIS} />
         {enCours.length === 0 ? (
-          <EmptySection label={`Aucun pari en cours pour ${selectedYear}.`} cta={salleComplete ? undefined : "Clique sur le champ ci-dessus pour ajouter une personnalité."} />
+          <EmptySection label={`Aucun pari en cours pour ${selectedYear}.`} cta={!peutAjouter ? undefined : "Clique sur le champ ci-dessus pour ajouter une personnalité."} />
         ) : (
           <CardGrid items={enCours.map(p => p.candidats)} screenW={screenW} />
         )}
@@ -646,9 +354,9 @@ function StatTile({ value, label, accent = false, small = false, wide = false }:
       </div>
       <div style={{
         fontFamily: "'Outfit',sans-serif",
-        fontSize: ".58rem", fontWeight: 300,
+        fontSize: ".7rem", fontWeight: 300,
         letterSpacing: "1px", textTransform: "uppercase",
-        color: "rgba(241,235,219,.3)",
+        color: "rgba(241,235,219,.55)",
         marginTop: 2,
       }}>
         {label}
@@ -664,7 +372,7 @@ function SectionHeader({ label, count, max, style: s = {} }: {
     <div style={{ display:"flex", alignItems:"center", gap:14, marginBottom:24, ...s }}>
       <h2 style={{ fontFamily:"'Outfit',sans-serif", fontSize:"1rem", fontWeight:700, color:"var(--cream)", margin:0 }}>{label}</h2>
       <div style={{ flex:1, height:1, background:"linear-gradient(90deg, rgba(241,235,219,.12), transparent)" }} />
-      <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:".65rem", fontWeight:600, color:"rgba(219,135,143,.6)", background:"rgba(219,135,143,.1)", border:"1px solid rgba(219,135,143,.2)", borderRadius:20, padding:"3px 10px" }}>
+      <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:".7rem", fontWeight:600, color:"rgba(219,135,143,.8)", background:"rgba(219,135,143,.1)", border:"1px solid rgba(219,135,143,.2)", borderRadius:20, padding:"3px 10px" }}>
         {count}{max ? `/${max}` : ""}
       </span>
     </div>
@@ -674,8 +382,8 @@ function SectionHeader({ label, count, max, style: s = {} }: {
 function EmptySection({ label, cta }: { label: string; cta?: string }) {
   return (
     <div style={{ textAlign:"center", padding:"32px 0", borderRadius:16, background:"rgba(241,235,219,.02)", border:"1px dashed rgba(241,235,219,.08)", marginBottom:8 }}>
-      <p style={{ fontFamily:"'Outfit',sans-serif", fontSize:".88rem", fontWeight:300, color:"rgba(241,235,219,.3)" }}>{label}</p>
-      {cta && <p style={{ fontFamily:"'Outfit',sans-serif", fontSize:".72rem", fontWeight:300, color:"rgba(241,235,219,.18)", marginTop:6 }}>{cta}</p>}
+      <p style={{ fontFamily:"'Outfit',sans-serif", fontSize:".88rem", fontWeight:300, color:"rgba(241,235,219,.55)" }}>{label}</p>
+      {cta && <p style={{ fontFamily:"'Outfit',sans-serif", fontSize:".72rem", fontWeight:300, color:"rgba(241,235,219,.55)", marginTop:6 }}>{cta}</p>}
     </div>
   );
 }

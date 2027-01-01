@@ -107,7 +107,7 @@ export default function GestionPage() {
         {user?.email && (
           <p style={{
             fontFamily: "'Space Mono', monospace",
-            fontSize: ".65rem", color: "rgba(241,235,219,.25)",
+            fontSize: ".7rem", color: "rgba(241,235,219,.55)",
             letterSpacing: "1px",
           }}>
             {user.email}
@@ -219,7 +219,7 @@ export default function GestionPage() {
             <div style={{ flex: 1, height: 1, background: "rgba(248,113,113,.1)" }} />
             <span style={{
               fontFamily: "'Outfit', sans-serif",
-              fontSize: ".55rem", fontWeight: 300,
+              fontSize: ".7rem", fontWeight: 300,
               letterSpacing: "3px", textTransform: "uppercase",
               color: "rgba(248,113,113,.3)",
             }}>
@@ -272,9 +272,9 @@ function GestionSection({ label, children }: { label: string; children: React.Re
     }}>
       <p style={{
         fontFamily: "'Outfit', sans-serif",
-        fontSize: ".58rem", fontWeight: 500,
+        fontSize: ".7rem", fontWeight: 500,
         letterSpacing: "3px", textTransform: "uppercase",
-        color: "rgba(241,235,219,.25)",
+        color: "rgba(241,235,219,.55)",
         marginBottom: 20,
       }}>
         {label}
@@ -287,20 +287,20 @@ function GestionSection({ label, children }: { label: string; children: React.Re
 function GestionField({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div style={{ marginBottom: 16 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6, flexWrap: "wrap" }}>
         <label style={{
           fontFamily: "'Outfit', sans-serif",
-          fontSize: ".65rem", fontWeight: 500,
+          fontSize: ".7rem", fontWeight: 500,
           letterSpacing: "1.5px", textTransform: "uppercase",
-          color: "rgba(241,235,219,.38)",
+          color: "rgba(241,235,219,.6)",
         }}>
           {label}
         </label>
         {hint && (
           <span style={{
             fontFamily: "'Outfit', sans-serif",
-            fontSize: ".58rem", fontWeight: 300,
-            color: "rgba(241,235,219,.2)",
+            fontSize: ".7rem", fontWeight: 300,
+            color: "rgba(241,235,219,.55)",
           }}>
             {hint}
           </span>
@@ -328,7 +328,7 @@ function Toggle({ label, sub, checked, onChange }: {
         <p style={{
           fontFamily: "'Outfit', sans-serif",
           fontSize: ".85rem", fontWeight: 400,
-          color: checked ? "rgba(241,235,219,.75)" : "rgba(241,235,219,.4)",
+          color: checked ? "rgba(241,235,219,.9)" : "rgba(241,235,219,.65)",
           marginBottom: sub ? 2 : 0,
           transition: "color .2s",
         }}>
@@ -337,8 +337,8 @@ function Toggle({ label, sub, checked, onChange }: {
         {sub && (
           <p style={{
             fontFamily: "'Outfit', sans-serif",
-            fontSize: ".65rem", fontWeight: 300,
-            color: "rgba(241,235,219,.22)",
+            fontSize: ".7rem", fontWeight: 300,
+            color: "rgba(241,235,219,.55)",
           }}>
             {sub}
           </p>

@@ -90,9 +90,9 @@ export default function Favoris() {
         </h1>
         <p style={{
           fontFamily: "'Outfit', sans-serif",
-          fontSize: ".65rem", fontWeight: 300,
+          fontSize: ".7rem", fontWeight: 300,
           letterSpacing: "5px", textTransform: "uppercase",
-          color: "rgba(219,135,143,.45)",
+          color: "rgba(219,135,143,.8)",
           marginBottom: 0,
         }}>
           Les candidats les plus nommés de tous les temps
@@ -115,9 +115,9 @@ export default function Favoris() {
             <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, transparent, rgba(241,235,219,.08))" }} />
             <p style={{
               fontFamily: "'Outfit', sans-serif",
-              fontSize: ".62rem", fontWeight: 300,
+              fontSize: ".7rem", fontWeight: 300,
               letterSpacing: "5px", textTransform: "uppercase",
-              color: "rgba(219,135,143,.35)",
+              color: "rgba(219,135,143,.8)",
               margin: 0, whiteSpace: "nowrap",
             }}>
               Saison {currentYear}
@@ -125,21 +125,17 @@ export default function Favoris() {
             <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, rgba(241,235,219,.08), transparent)" }} />
           </div>
 
-          <Podium entries={topYear} maxVotes={maxVotesYear} accent="year" screenW={screenW} />
+          <Podium entries={topYear} maxVotes={maxVotesYear} screenW={screenW} />
         </>
       )}
     </div>
   );
 }
 
-/* ── Cache scrollbar podium ─────────────────────────────────────────────── */
-/* Inline style scrollbarWidth:none gère Firefox, le style global gère WebKit */
-
 /* ── Podium ──────────────────────────────────────────────────────────────── */
-function Podium({ entries, maxVotes, accent = "alltime", screenW = 820 }: {
+function Podium({ entries, maxVotes, screenW = 820 }: {
   entries: Entry[];
   maxVotes: number;
-  accent?: "alltime" | "year";
   screenW?: number;
 }) {
   // Réordonne : [2e, 1er, 3e] pour l'effet podium
@@ -167,7 +163,7 @@ function Podium({ entries, maxVotes, accent = "alltime", screenW = 820 }: {
       justifyContent: "center",
       gap: gap,
     }}>
-      {order.map((entry, podiumPos) => {
+      {order.map((entry) => {
         // retrouver le rang réel (0, 1, 2)
         const rank = entries.indexOf(entry);
         const pct  = (entry.totalVotes / maxVotes) * 100;
@@ -222,9 +218,9 @@ function Podium({ entries, maxVotes, accent = "alltime", screenW = 820 }: {
                 </span>
                 <span style={{
                   fontFamily: "'Outfit', sans-serif",
-                  fontSize: ".65rem",
+                  fontSize: ".7rem",
                   fontWeight: 300,
-                  color: "rgba(241,235,219,.3)",
+                  color: "rgba(241,235,219,.55)",
                   letterSpacing: "1.5px",
                   textTransform: "uppercase",
                 }}>

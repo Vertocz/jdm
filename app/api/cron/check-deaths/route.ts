@@ -10,13 +10,16 @@
 //    du 30 décembre connu le 2 janvier compte pour la saison précédente).
 // 3. Recalcule les rangs (table victoires) des saisons touchées, en base.
 // 4. Envoie les emails selon les préférences de chacun.
-// 5. En cas d'erreur, prévient l'administrateur (ADMIN_EMAIL) si configuré.
+// 5. Prévient l'administrateur (ADMIN_EMAIL) de chaque décès, avec un lien
+//    d'annulation en cas d'erreur sur Wikidata.
+// 6. En cas d'erreur, prévient l'administrateur (ADMIN_EMAIL) si configuré.
 
 import { NextRequest, NextResponse } from 'next/server';
 import {
   createServerClient, fetchAllRows, isCronAuthorized, listAllUsers,
 } from '@/lib/supabaseServerClient';
 import { calculAge, pointsPourAge, escapeHtml } from '@/lib/deathCard';
+import { lienAnnulation } from '@/lib/annulationDeces';
 import { annee, pariGagnant, saisonEnCours } from '@/lib/regles';
 import { bestClaimValue, getEntities, hasClaim, parseWikidataDate } from '@/lib/wikidata';
 
@@ -38,9 +41,7 @@ interface CandidatVivant {
   id: number;
   nom: string;
   ddn: string | null;
-  ddd: string | null;
   wikidata_id: string;
-  photo: string | null;
 }
 interface DecesDetecte {
   candidat: CandidatVivant;
@@ -235,6 +236,23 @@ async function alertAdmin(result: CronResult): Promise<void> {
   }]);
 }
 
+/** Un email par décès détecté, avec de quoi vérifier et annuler. */
+async function prevenirAdminDeces(deces: DecesDetecte[]): Promise<void> {
+  const to = process.env.ADMIN_EMAIL;
+  if (!to || deces.length === 0) return;
+  await sendAllEmails(deces.map(({ candidat, ddd, gagnants }) => {
+    const nom = escapeHtml(candidat.nom);
+    const lien = lienAnnulation(appUrl(), candidat.id, ddd);
+    return {
+      to,
+      subject: `[JDM] Décès détecté : ${candidat.nom}`,
+      html: `<p><strong>${nom}</strong>, décès le ${ddd.split('-').reverse().join('/')} selon Wikidata. Joueurs gagnants : ${gagnants.length}.</p>`
+        + `<p><a href="https://www.wikidata.org/wiki/${encodeURIComponent(candidat.wikidata_id)}">Vérifier sur Wikidata</a></p>`
+        + (lien ? `<p>C'est une erreur ? <a href="${escapeHtml(lien)}">Annuler ce décès</a></p>` : ''),
+    };
+  }));
+}
+
 // ─── Handler principal ────────────────────────────────────────────────────────
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
@@ -257,7 +275,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   let vivants: CandidatVivant[];
   try {
     vivants = await fetchAllRows<CandidatVivant>((from, to) => supabase
-      .from('candidats').select('id, nom, ddn, ddd, wikidata_id, photo')
+      .from('candidats').select('id, nom, ddn, wikidata_id')
       .is('ddd', null).not('wikidata_id', 'is', null).neq('wikidata_id', '')
       .order('id').range(from, to));
   } catch (err) {
@@ -341,11 +359,15 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     rangs.set(saison, new Map(((cl ?? []) as RankRow[]).map(r => [r.user_id, r])));
   }
 
+  await prevenirAdminDeces(traites).catch(e => errors.push(`Email administrateur : ${(e as Error).message}`));
+
   // ── 5. Emails ────────────────────────────────────────────────────────────
   let emailByUserId: Map<string, string>;
   let profiles: Profile[];
   try {
-    emailByUserId = new Map((await listAllUsers(supabase)).map(u => [u.id, u.email ?? '']));
+    emailByUserId = new Map((await listAllUsers(supabase))
+      .filter(u => u.email && u.email_confirmed_at) // jamais d'email à une adresse non confirmée
+      .map(u => [u.id, u.email!]));
     profiles = await fetchAllRows<Profile>((from, to) => supabase
       .from('profiles').select('user_id, display_name, alert_mes_candidats, alert_autres_candidats')
       .order('user_id').range(from, to));

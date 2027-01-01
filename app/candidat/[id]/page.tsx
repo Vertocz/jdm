@@ -91,7 +91,7 @@ export default function PageCandidat({ params }: { params: Promise<{ id: string 
         {/* Numéro de série au-dessus */}
         <p style={{
           fontFamily: "'Space Mono', monospace",
-          fontSize: ".58rem", color: "rgba(241,235,219,.2)",
+          fontSize: ".7rem", color: "rgba(241,235,219,.55)",
           letterSpacing: "2px", marginBottom: 16,
         }}>
           #{String(candidat.id).padStart(4, "0")}
@@ -126,7 +126,7 @@ export default function PageCandidat({ params }: { params: Promise<{ id: string 
           <p style={{
             fontFamily: "'Outfit', sans-serif",
             fontSize: "1.05rem", fontWeight: 300,
-            color: "rgba(241,235,219,.5)",
+            color: "rgba(241,235,219,.65)",
             lineHeight: 1.65, fontStyle: "italic",
             textAlign: "center",
             maxWidth: 520,
@@ -195,7 +195,7 @@ export default function PageCandidat({ params }: { params: Promise<{ id: string 
                 textAlign: "center", padding: "32px 0", borderRadius: 16,
                 background: "rgba(241,235,219,.02)", border: "1px dashed rgba(241,235,219,.08)",
               }}>
-                <p style={{ fontFamily: "'Outfit',sans-serif", fontSize: ".88rem", fontWeight: 300, color: "rgba(241,235,219,.3)" }}>
+                <p style={{ fontFamily: "'Outfit',sans-serif", fontSize: ".88rem", fontWeight: 300, color: "rgba(241,235,219,.55)" }}>
                   Aucun parieur pour {year}.
                 </p>
               </div>
@@ -228,9 +228,9 @@ export default function PageCandidat({ params }: { params: Promise<{ id: string 
                       {isWinner && (
                         <span style={{
                           fontFamily: "'Outfit',sans-serif",
-                          fontSize: ".55rem", fontWeight: 700,
+                          fontSize: ".7rem", fontWeight: 700,
                           letterSpacing: "2px", textTransform: "uppercase",
-                          color: "rgba(200,175,90,.65)",
+                          color: "rgba(200,175,90,.8)",
                           background: "rgba(200,175,90,.1)",
                           border: "1px solid rgba(200,175,90,.2)",
                           borderRadius: 20, padding: "3px 10px",
@@ -261,9 +261,9 @@ function Divider({ label }: { label: string }) {
       <div style={{ flex: 1, height: 1, background: "rgba(241,235,219,.07)" }} />
       <span style={{
         fontFamily: "'Outfit',sans-serif",
-        fontSize: ".58rem", fontWeight: 300,
+        fontSize: ".7rem", fontWeight: 300,
         letterSpacing: "4px", textTransform: "uppercase",
-        color: "rgba(241,235,219,.2)",
+        color: "rgba(241,235,219,.55)",
         whiteSpace: "nowrap",
       }}>
         {label}
@@ -300,9 +300,9 @@ function StatTile({ label, value, accent, border, bg, large = false, wide = fals
       </div>
       <div style={{
         fontFamily: "'Outfit',sans-serif",
-        fontSize: ".55rem", fontWeight: 300,
+        fontSize: ".7rem", fontWeight: 300,
         letterSpacing: "1.5px", textTransform: "uppercase",
-        color: "rgba(241,235,219,.3)",
+        color: "rgba(241,235,219,.55)",
       }}>
         {label}
       </div>

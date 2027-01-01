@@ -47,7 +47,7 @@ npm run dev
 | `CRON_SECRET` | Protège les crons et `/api/admin/broadcast` (`Authorization: Bearer …`) |
 | `RESEND_API_KEY` | Envoi des emails |
 | `NEXT_PUBLIC_APP_URL` | URL publique du site (liens dans les emails), par défaut `https://lejeudelamort.fr` |
-| `ADMIN_EMAIL` | Facultatif : reçoit un email quand le cron de décès rencontre une erreur |
+| `ADMIN_EMAIL` | Recommandé : reçoit un email à chaque décès détecté, avec un lien pour l'annuler, et en cas d'erreur du cron |
 | `POSTHOG_PROJECT_TOKEN` | Facultatif : jeton public du projet PostHog ; absent, aucune mesure d'audience |
 | `POSTHOG_HOST` | Facultatif : `https://eu.i.posthog.com` (serveurs européens) |
 
@@ -58,7 +58,7 @@ base passe par un nouveau fichier de migration.
 
 Principes de sécurité :
 
-- le navigateur ne peut **écrire** que dans `profiles` (sa propre ligne) et `cercles` ;
+- le navigateur ne peut **écrire** que dans `profiles` (sa propre ligne) ;
 - les paris passent par `POST /api/paris`, qui relit le candidat sur Wikidata
   (clé de service côté serveur) ;
 - les décès, les rangs (`victoires`) et les photos sont mis à jour par les crons.

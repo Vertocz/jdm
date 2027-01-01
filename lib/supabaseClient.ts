@@ -1,4 +1,4 @@
-// lib/supabaseClient.ts   ← renommé de .tsx en .ts (aucun JSX ici)
+// lib/supabaseClient.ts
 import { createClient } from "@supabase/supabase-js";
 
 export const supabase = createClient(

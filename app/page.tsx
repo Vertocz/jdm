@@ -2,17 +2,19 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useSearchCandidats } from "@/app/hooks/useSearchCandidats";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { messageErreurAuth } from "@/lib/erreursAuth";
+import SearchOverlay from "@/app/components/SearchOverlay";
 import { supabase } from "@/lib/supabaseClient";
 import { suivre } from "@/lib/analytics";
 import { useSupabaseAuth } from "@/app/hooks/useSupabaseAuth";
+import { useOuvrirAuth } from "@/app/hooks/useOuvrirAuth";
 import { useSignup } from "@/app/hooks/useSignUp";
 import { useResetPassword } from "@/app/hooks/useResetPassword";
 import CandidatCardModal from "@/app/components/CandidatCardModal";
-import { calculAge, pointsPourAge, formatNomCarte, formatFr } from "@/utils/fonctions";
+import { pariEnCours, saisonEnCours, calculAge, pointsPourAge, formatNomCarte, formatFr } from "@/utils/fonctions";
 import { CandidatRecherche } from "@/types";
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -34,7 +36,6 @@ function photoUrl(f: string) {
   return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f.replace(/ /g, "_"))}`;
 }
 
-/* ── FIX 1 : roue crantée SVG ── */
 function GearIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
@@ -42,107 +43,6 @@ function GearIcon() {
       <circle cx="12" cy="12" r="3" />
       <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
     </svg>
-  );
-}
-
-/* ══ Carte résultat de recherche ══════════════════════════════════════════ */
-function SearchResultCard({ candidat, onClick, animDelay }: {
-  candidat: CandidatRecherche; onClick: () => void; animDelay: number;
-}) {
-  const age = calculAge(candidat.ddn, null);
-  const pts = pointsPourAge(age);
-  const { display, fontSize, letterSpacing } = formatNomCarte(candidat.nom);
-  const photo = candidat.photo
-    ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(candidat.photo.replace(/ /g, "_"))}`
-    : null;
-  return (
-    <div onClick={onClick} style={{ cursor:"pointer", opacity:0, transform:"translateY(20px) scale(.96)", animation:`srCardIn .35s cubic-bezier(.23,1,.32,1) ${animDelay}ms forwards` }}>
-      <div className="panini-card" style={{ transition:"transform .3s cubic-bezier(.23,1,.32,1), box-shadow .3s ease" }}
-        onMouseOver={e=>{const el=e.currentTarget as HTMLElement;el.style.transform="translateY(-10px) scale(1.025)";el.style.boxShadow="0 12px 40px rgba(219,135,143,.25), 0 30px 80px rgba(0,0,0,.5)";}}
-        onMouseOut={e=>{const el=e.currentTarget as HTMLElement;el.style.transform="";el.style.boxShadow="";}}
-      >
-        <div className="pc-bg" />
-        <div className="pc-strip"><span className="pc-vname" style={{ fontSize, letterSpacing }}>{display}</span></div>
-        <div className="pc-photo-zone">
-          <div className="pc-placeholder" id={`sr-ph-${candidat.id}`}>◆</div>
-          {photo && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo} alt={candidat.nom}
-              onLoad={e=>{(e.target as HTMLImageElement).style.display="block";const ph=document.getElementById(`sr-ph-${candidat.id}`);if(ph)ph.style.display="none";}}
-              onError={e=>{(e.target as HTMLImageElement).style.display="none";}}
-              style={{display:"none",position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",objectPosition:"center top"}}
-            />
-          )}
-        </div>
-        <div className="pc-pts"><span className="pn">{pts}</span><span className="pl">pts</span></div>
-        <div className="pc-info">
-          <div className="pc-dates"><div className="pc-date-item"><span className="pc-date-lbl">Naissance</span><span className="pc-date-val">{formatFr(candidat.ddn)}</span></div></div>
-          {age !== null && <div className="pc-age">{age} ans</div>}
-          {candidat.description && (
-            <p style={{fontFamily:"'Outfit',sans-serif",fontSize:".5rem",fontWeight:300,color:"rgba(241,235,219,.38)",fontStyle:"italic",lineHeight:1.4,marginTop:3,overflow:"hidden",display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical"} as React.CSSProperties}>
-              {candidat.description.charAt(0).toUpperCase() + candidat.description.slice(1)}
-            </p>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ══ Overlay de recherche ══════════════════════════════════════════════════ */
-function SearchOverlay({ onSelect, onClose }: { onSelect: (c: CandidatRecherche) => void; onClose: () => void; }) {
-  const [query, setQuery] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-  const { suggestions, loading } = useSearchCandidats(query);
-
-  useEffect(() => { const t = setTimeout(() => inputRef.current?.focus(), 50); return () => clearTimeout(t); }, []);
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [onClose]);
-
-  return (
-    <>
-      <style>{`
-        @keyframes srOverlayIn{from{opacity:0}to{opacity:1}}
-        @keyframes srPanelIn{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
-        @keyframes srCardIn{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-        .sr-hero{outline:none}.sr-hero::placeholder{color:rgba(241,235,219,.25)}
-      `}</style>
-      <div onClick={onClose} style={{position:"fixed",inset:0,zIndex:1100,background:"rgba(8,8,16,.92)",backdropFilter:"blur(12px)",animation:"srOverlayIn .25s ease forwards"}} />
-      <div style={{position:"fixed",top:0,left:0,right:0,zIndex:1200,display:"flex",flexDirection:"column",alignItems:"center",paddingTop:80,animation:"srPanelIn .3s cubic-bezier(.23,1,.32,1) forwards",pointerEvents:"none"}}>
-        <div style={{width:"100%",maxWidth:680,padding:"0 24px",pointerEvents:"auto"}} onClick={e=>e.stopPropagation()}>
-          <div style={{position:"relative"}}>
-            {query && <div style={{position:"absolute",top:"50%",left:0,right:48,transform:"translateY(-50%)",fontFamily:"'Outfit',sans-serif",fontSize:"clamp(2.5rem,8vw,5rem)",fontWeight:900,letterSpacing:"-2px",color:"rgba(241,235,219,.04)",pointerEvents:"none",userSelect:"none",overflow:"hidden",whiteSpace:"nowrap"}}>{query}</div>}
-            <input ref={inputRef} className="sr-hero" type="text" value={query} onChange={e=>setQuery(e.target.value)}
-              placeholder="Rechercher une personnalité vivante…" autoComplete="off"
-              style={{width:"100%",padding:"20px 56px 20px 0",fontFamily:"'Outfit',sans-serif",fontSize:"clamp(1.4rem,4vw,2.2rem)",fontWeight:700,letterSpacing:"-0.5px",background:"transparent",border:"none",borderBottom:"2px solid rgba(219,135,143,.4)",color:"var(--cream)",caretColor:"var(--rose)"}}
-            />
-            <div style={{position:"absolute",right:4,top:"50%",transform:"translateY(-50%)"}}>
-              {loading
-                ? <div style={{width:20,height:20,border:"2px solid rgba(219,135,143,.25)",borderTopColor:"var(--rose)",borderRadius:"50%",animation:"hSpin .7s linear infinite"}}/>
-                : <span style={{color:"rgba(241,235,219,.2)",fontSize:"1.4rem"}}>⌕</span>
-              }
-            </div>
-          </div>
-          <p style={{fontFamily:"'Outfit',sans-serif",fontSize:".62rem",fontWeight:300,letterSpacing:"2px",textTransform:"uppercase",color:"rgba(241,235,219,.2)",marginTop:10,textAlign:"right"}}>Échap pour fermer</p>
-        </div>
-        {query.trim().length >= 2 && (
-          <div style={{pointerEvents:"auto",width:"100%",marginTop:32}} onClick={e=>e.stopPropagation()}>
-            {suggestions.length > 0 ? (
-              <div style={{display:"flex",flexWrap:"wrap",gap:20,justifyContent:"center",padding:"0 24px 60px",maxWidth:1200,margin:"0 auto"}}>
-                {suggestions.map((c,i) => <SearchResultCard key={c.id} candidat={c} onClick={()=>{onSelect(c);onClose();}} animDelay={i*60} />)}
-              </div>
-            ) : !loading && (
-              <p style={{fontFamily:"'Outfit',sans-serif",fontSize:".78rem",fontWeight:300,letterSpacing:"2px",textTransform:"uppercase",color:"rgba(241,235,219,.25)",textAlign:"center",marginTop:40}}>
-                Aucune personnalité vivante trouvée
-              </p>
-            )}
-          </div>
-        )}
-      </div>
-    </>
   );
 }
 
@@ -207,12 +107,12 @@ function PaniniCard({ persona }: { persona: Persona }) {
 // ── PAGE ───────────────────────────────────────────────────────────────────
 export default function HomePage() {
   const router    = useRouter();
-  const { user }  = useSupabaseAuth();
+  const { user, loading: authLoading } = useSupabaseAuth();
   const { signup, loading: signupLoading } = useSignup();
   const { requestReset, loading: resetLoading } = useResetPassword();
 
   const [personas,    setPersonas]    = useState<Persona[]>(FALLBACK);
-  const [renderTick,  setRenderTick]  = useState(0);
+  const [, setRenderTick] = useState(0);
   const [scrolled,    setScrolled]    = useState(false);
   const [burgerOpen,  setBurgerOpen]  = useState(false);
   const [authOpen,    setAuthOpen]    = useState(false);
@@ -242,6 +142,23 @@ export default function HomePage() {
         }
       });
   }, []);
+
+  // ── Paris du joueur : pour ne pas proposer un ajout impossible ─────────────
+  const [mesParis, setMesParis] = useState<{ enCours: number; ids: string[] } | null>(null);
+  const userId = user?.id;
+  const chargerMesParis = useCallback(async () => {
+    if (!userId) { setMesParis(null); return; }
+    const saison = saisonEnCours();
+    const { data } = await supabase.from("paris")
+      .select("saison, candidats ( wikidata_id, ddd )").eq("joueur", userId).eq("saison", saison);
+    if (!data) return;
+    const paris = data as unknown as Array<{ saison: number; candidats: { wikidata_id: string | null; ddd: string | null } | null }>;
+    setMesParis({
+      enCours: paris.filter(p => pariEnCours(p, p.candidats)).length,
+      ids: paris.map(p => p.candidats?.wikidata_id).filter((id): id is string => !!id),
+    });
+  }, [userId]);
+  useEffect(() => { chargerMesParis(); }, [chargerMesParis]);
 
   // ── Scroll nav ────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -316,6 +233,10 @@ export default function HomePage() {
   }, []);
 
   // ── Auth ──────────────────────────────────────────────────────────────────
+  useOuvrirAuth(useCallback((mode: "signin" | "signup") => {
+    setBurgerOpen(false); setAuthMode(mode); setAuthError(""); setSignupConfirm(false); setAuthOpen(true);
+  }, []));
+
   const resetAuth = (mode: "signin" | "signup" | "reset") => {
     setAuthMode(mode); setAuthError(""); setResetSent(false); setSignupConfirm(false);
     setAuthEmail(""); setAuthPwd(""); setAuthConfirm(""); setAuthName("");
@@ -324,7 +245,7 @@ export default function HomePage() {
     setAuthError("");
     if (authMode === "signin") {
       const { error } = await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPwd });
-      if (error) { setAuthError("Email ou mot de passe incorrect"); return; }
+      if (error) { setAuthError(messageErreurAuth(error)); return; }
       suivre("connexion");
       setAuthOpen(false); router.push("/salle-attente");
     } else if (authMode === "signup") {
@@ -340,7 +261,6 @@ export default function HomePage() {
   };
   const openAuth  = () => setAuthOpen(true);
   const closeAuth = () => setAuthOpen(false);
-  const handleSelect = (c: CandidatRecherche) => { setSearchOpen(false); setModalCand(c); };
 
   // ── Refs animation rAF ────────────────────────────────────────────────────
   const N_SLOTS     = 2;
@@ -405,11 +325,10 @@ export default function HomePage() {
         <SearchOverlay onSelect={c => setModalCand(c)} onClose={() => setSearchOpen(false)} />
       )}
 
-      {/* ── FIX 1 : <img> natif au lieu de <Image> → plus d'erreur d'hydratation ── */}
       <nav className={`h-nav${scrolled ? " scrolled" : ""}`}>
         {/* Logo */}
         <Link href="/" style={{ display: "flex", alignItems: "center", flexShrink: 0, opacity: 1, animation: "none" }}>
-          <Image src="/logo.png" alt="Le Jeu de la Mort" width={52} height={52}
+          <Image src="/logo.png" alt="Le Jeu de la Mort" width={48} height={48}
             style={{ objectFit: "contain" }} priority />
         </Link>
 
@@ -419,14 +338,15 @@ export default function HomePage() {
           {user && <Link href="/classement" className="h-nav-link">Classement</Link>}
           <Link href="/favoris"     className="h-nav-link">Favoris</Link>
           <Link href="/in-memoriam" className="h-nav-link">In Memoriam</Link>
+          <Link href="/regles"      className="h-nav-link">Règles</Link>
         </div>
 
-        {/* ── FIX 2 : roue crantée + déconnexion côté desktop ── */}
+        {/* ── Roue crantée + déconnexion côté desktop ── */}
         <div className="h-nav-actions">
           {user ? (
             <>
               <Link href="/gestion" title="Paramètres"
-                style={{ display:"flex", alignItems:"center", justifyContent:"center", width:34, height:34, borderRadius:"50%", border:"1px solid rgba(241,235,219,.12)", color:"rgba(241,235,219,.4)", textDecoration:"none", transition:"all .2s ease" }}
+                style={{ display:"flex", alignItems:"center", justifyContent:"center", width:34, height:34, borderRadius:"50%", border:"1px solid rgba(241,235,219,.12)", color:"rgba(241,235,219,.6)", textDecoration:"none", transition:"all .2s ease" }}
                 onMouseOver={(e: React.MouseEvent<HTMLAnchorElement>) => {
                   const el = e.currentTarget;
                   el.style.borderColor = "rgba(219,135,143,.5)";
@@ -457,13 +377,14 @@ export default function HomePage() {
         </button>
       </nav>
 
-      {/* ── FIX 3 : menu mobile complet avec Paramètres + Déconnexion ── */}
+      {/* ── Menu mobile ── */}
       <div id="hMobileMenu" className={`h-mobile-menu${burgerOpen ? " open" : ""}`}>
         {[
           { href: "/",             label: "Accueil",    active: true  },
           ...(user ? [{ href: "/classement", label: "Classement", active: false }] : []),
           { href: "/in-memoriam",  label: "In Memoriam",active: false },
           { href: "/favoris",      label: "Favoris",    active: false },
+          { href: "/regles",       label: "Règles",     active: false },
           ...(user ? [
             { href: "/salle-attente", label: "Ma salle",   active: false },
             { href: "/gestion",       label: "Paramètres", active: false },
@@ -593,15 +514,16 @@ export default function HomePage() {
             Plus la personnalité est jeune, plus les points sont élevés.
           </p>
           <button onClick={() => setSearchOpen(true)} className="search-input"
-            style={{ display:"flex", alignItems:"center", justifyContent:"space-between", cursor:"pointer", textAlign:"left", color:"rgba(241,235,219,.3)", transition:"border-color .25s, background .25s" }}
+            style={{ display:"flex", alignItems:"center", justifyContent:"space-between", cursor:"pointer", textAlign:"left", color:"rgba(241,235,219,.55)", transition:"border-color .25s, background .25s" }}
             onMouseOver={e=>{const el=e.currentTarget;el.style.borderColor="rgba(219,135,143,.45)";el.style.background="rgba(241,235,219,.07)";}}
             onMouseOut={e=>{const el=e.currentTarget;el.style.borderColor="rgba(241,235,219,.15)";el.style.background="rgba(241,235,219,.05)";}}
           >
             <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:".95rem", fontWeight:400 }}>
               Rechercher une personnalité vivante…
             </span>
-            <span style={{ color:"rgba(241,235,219,.2)", fontSize:"1.1rem" }}>⌕</span>
+            <span style={{ color:"rgba(241,235,219,.55)", fontSize:"1.1rem" }}>⌕</span>
           </button>
+          <Link href="/regles" className="lien-regles">Comment on joue ?</Link>
         </div>
 
         <div className="hero-right">
@@ -631,9 +553,10 @@ export default function HomePage() {
           onClick={() => setModalCand(null)}>
           <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:20 }}
             onClick={e => e.stopPropagation()}>
-            <CandidatCardModal candidat={modalCand} onClose={() => setModalCand(null)} user={user} />
+            <CandidatCardModal candidat={modalCand} onClose={() => setModalCand(null)} user={user} visiteur={!authLoading && !user}
+              parisEnCours={mesParis?.enCours} existingPariIds={mesParis?.ids} onCandidatAdded={chargerMesParis} />
             <button onClick={() => setModalCand(null)}
-              style={{ padding:"9px 24px", background:"transparent", border:"1px solid rgba(241,235,219,.14)", borderRadius:30, color:"rgba(241,235,219,.38)", fontFamily:"'Outfit',sans-serif", fontSize:".7rem", fontWeight:500, letterSpacing:2, textTransform:"uppercase", cursor:"pointer" }}>
+              style={{ padding:"9px 24px", background:"transparent", border:"1px solid rgba(241,235,219,.14)", borderRadius:30, color:"rgba(241,235,219,.6)", fontFamily:"'Outfit',sans-serif", fontSize:".7rem", fontWeight:500, letterSpacing:2, textTransform:"uppercase", cursor:"pointer" }}>
               Fermer
             </button>
           </div>

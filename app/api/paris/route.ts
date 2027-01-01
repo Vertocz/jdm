@@ -15,6 +15,12 @@ import { saisonEnCours as saisonDuJour } from '@/lib/regles';
 
 const MAX_PARIS_PAR_SAISON = 10;
 
+/** Le détail technique reste dans les journaux, jamais dans la réponse. */
+function erreurInterne(etape: string, err: unknown): NextResponse {
+  console.error(`[paris] ${etape} :`, err);
+  return NextResponse.json({ error: 'Une erreur est survenue, réessaie' }, { status: 500 });
+}
+
 export async function POST(request: NextRequest): Promise<NextResponse> {
 
   // ── 1. Authentifier l'utilisateur via le token JWT ───────────────────────
@@ -55,7 +61,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     .eq('saison', saison)
     .eq('mort', false);
 
-  if (countError) return NextResponse.json({ error: countError.message }, { status: 500 });
+  if (countError) return erreurInterne('limite de paris', countError);
   if (activeCount !== null && activeCount >= MAX_PARIS_PAR_SAISON) {
     return NextResponse.json({ error: `Maximum ${MAX_PARIS_PAR_SAISON} candidats actifs par saison` }, { status: 422 });
   }
@@ -116,7 +122,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       .select('id')
       .maybeSingle();
 
-    if (insertError) return NextResponse.json({ error: insertError.message }, { status: 500 });
+    if (insertError) return erreurInterne('ajout du candidat', insertError);
 
     if (inserted) {
       candidatId = inserted.id;
@@ -141,7 +147,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (pariError.message.includes('10 paris')) {
       return NextResponse.json({ error: `Maximum ${MAX_PARIS_PAR_SAISON} candidats actifs par saison` }, { status: 422 });
     }
-    return NextResponse.json({ error: pariError.message }, { status: 500 });
+    return erreurInterne('ajout du pari', pariError);
   }
 
   return NextResponse.json({ success: true, candidat_id: candidatId });

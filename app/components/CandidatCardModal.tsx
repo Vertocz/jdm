@@ -6,6 +6,7 @@ import { calculAge, pointsPourAge, capitalizeFirst, formatNomCarte, formatFr, sa
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useAddCandidat } from "@/app/hooks/useAddCandidat";
+import { ouvrirAuth } from "@/app/hooks/useOuvrirAuth";
 import { CandidatRecherche } from "@/types";
 import Link from "next/link";
 
@@ -13,6 +14,8 @@ interface CandidatCardModalProps {
   candidat: CandidatRecherche;
   onClose: () => void;
   user?: User | null;
+  /** Personne non connectée : on l'invite à créer un compte. */
+  visiteur?: boolean;
   saison?: number;
   parisEnCours?: number;
   existingPariIds?: string[];
@@ -20,7 +23,7 @@ interface CandidatCardModalProps {
 }
 
 export default function CandidatCardModal({
-  candidat, onClose, user, saison, parisEnCours, existingPariIds, onCandidatAdded,
+  candidat, onClose, user, visiteur = false, saison, parisEnCours, existingPariIds, onCandidatAdded,
 }: CandidatCardModalProps) {
   const [message, setMessage] = useState("");
   const [showConfirm, setShowConfirm] = useState(false);
@@ -46,20 +49,13 @@ export default function CandidatCardModal({
   const canAdd      = !!user && !isDead && (parisEnCours !== undefined ? parisEnCours < 10 : true);
   const alreadyAdded = existingPariIds?.includes(candidat.wikidata_id);
   const showButton   = user && !alreadyAdded && canAdd;
-  const disabledMsg  = alreadyAdded ? "Déjà dans ta salle d'attente" : !canAdd ? "Tu as déjà 10 candidats" : null;
+  const disabledMsg  = alreadyAdded ? "Déjà dans ta salle d'attente" : !canAdd ? "Ta salle d'attente est complète" : null;
 
   const photoUrl = candidat.photo
     ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(candidat.photo.replace(/ /g, "_"))}`
     : null;
 
   const { display, fontSize, letterSpacing } = formatNomCarte(candidat.nom);
-
-  const ajouterPari = () => {
-    if (!user)        { setMessage("Tu dois être connecté pour ajouter un pari !"); return; }
-    if (!canAdd)      { setMessage("Tu as déjà 10 paris cette année !"); return; }
-    if (alreadyAdded) { setMessage("Tu as déjà parié sur ce candidat cette année !"); return; }
-    setShowConfirm(true);
-  };
 
   const confirmerAjout = async () => {
     setShowConfirm(false); setMessage("");
@@ -160,7 +156,7 @@ export default function CandidatCardModal({
                 <p style={{
                   fontFamily: "'Outfit', sans-serif",
                   fontSize: ".55rem", fontWeight: 300,
-                  color: "rgba(241,235,219,.4)",
+                  color: "rgba(241,235,219,.6)",
                   fontStyle: "italic",
                   lineHeight: 1.5,
                   marginTop: 4,
@@ -171,12 +167,25 @@ export default function CandidatCardModal({
             </div>
           </div>
 
+          {/* ── Visiteur : invitation à jouer ── */}
+          {visiteur && !isDead && (
+            <div style={{ width: 250, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+              <button className="invitation-btn" style={{ width: "100%", padding: "13px 8px" }}
+                onClick={() => { onClose(); ouvrirAuth("signup"); }}>
+                Inscris-toi pour parier
+              </button>
+              <button className="invitation-lien" onClick={() => { onClose(); ouvrirAuth("signin"); }}>
+                Déjà inscrit ? <span>Connecte-toi</span>
+              </button>
+            </div>
+          )}
+
           {/* ── Bouton ajouter / message ── */}
           {user && (
             <div style={{ width: 250, display: "flex", flexDirection: "column", gap: 8 }}>
               {showButton && (
                 <button
-                  onClick={ajouterPari}
+                  onClick={() => setShowConfirm(true)}
                   disabled={adding}
                   style={{
                     width: "100%", padding: "13px",
@@ -199,7 +208,7 @@ export default function CandidatCardModal({
                   borderRadius: 12,
                   fontFamily: "'Outfit', sans-serif",
                   fontSize: ".75rem", fontWeight: 400,
-                  color: "rgba(241,235,219,.35)",
+                  color: "rgba(241,235,219,.6)",
                   textAlign: "center",
                 }}>
                   {disabledMsg}
@@ -230,7 +239,7 @@ export default function CandidatCardModal({
                   border: "1px solid rgba(241,235,219,.1)",
                   borderRadius: 30,
                   fontFamily: "'Outfit', sans-serif",
-                  color: "rgba(241,235,219,.6)",
+                  color: "rgba(241,235,219,.65)",
                   fontSize: ".7rem", fontWeight: 500,
                   letterSpacing: 2, textTransform: "uppercase",
                   cursor: "pointer", transition: "all .2s ease",
@@ -247,7 +256,7 @@ export default function CandidatCardModal({
               style={{
                 padding: "8px 24px", background: "transparent",
                 border: "1px solid rgba(241,235,219,.14)", borderRadius: 30,
-                fontFamily: "'Outfit', sans-serif", color: "rgba(241,235,219,.38)",
+                fontFamily: "'Outfit', sans-serif", color: "rgba(241,235,219,.6)",
                 fontSize: ".7rem", fontWeight: 500, letterSpacing: 2, textTransform: "uppercase",
                 cursor: "pointer", transition: "all .2s ease",
               }}
@@ -284,10 +293,10 @@ export default function CandidatCardModal({
             <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "1.2rem", fontWeight: 800, color: "var(--cream)", marginBottom: 12 }}>
               Confirmer le pari
             </h3>
-            <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: ".88rem", fontWeight: 300, color: "rgba(241,235,219,.55)", lineHeight: 1.6, marginBottom: 8 }}>
+            <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: ".88rem", fontWeight: 300, color: "rgba(241,235,219,.65)", lineHeight: 1.6, marginBottom: 8 }}>
               Ajouter <strong style={{ color: "var(--rose)" }}>{candidat.nom}</strong> à tes paris pour {currentYear} ?
             </p>
-            <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: ".72rem", fontWeight: 300, color: "rgba(241,235,219,.28)", marginBottom: 24, fontStyle: "italic" }}>
+            <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: ".72rem", fontWeight: 300, color: "rgba(241,235,219,.55)", marginBottom: 24, fontStyle: "italic" }}>
               Cette action est définitive.
             </p>
             <div style={{ display: "flex", gap: 10 }}>
@@ -298,7 +307,7 @@ export default function CandidatCardModal({
                   background: "rgba(241,235,219,.06)",
                   border: "1px solid rgba(241,235,219,.12)", borderRadius: 12,
                   fontFamily: "'Outfit', sans-serif", fontSize: ".75rem", fontWeight: 600,
-                  letterSpacing: 1, color: "rgba(241,235,219,.5)", cursor: "pointer",
+                  letterSpacing: 1, color: "rgba(241,235,219,.65)", cursor: "pointer",
                 }}
               >
                 Annuler

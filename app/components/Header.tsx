@@ -1,13 +1,15 @@
 // app/components/Header.tsx
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
+import { messageErreurAuth } from "@/lib/erreursAuth";
 import { supabase } from "@/lib/supabaseClient";
 import { suivre } from "@/lib/analytics";
 import { useSupabaseAuth } from "@/app/hooks/useSupabaseAuth";
+import { useOuvrirAuth } from "@/app/hooks/useOuvrirAuth";
 import { useSignup } from "@/app/hooks/useSignUp";
 import { useResetPassword } from "@/app/hooks/useResetPassword";
 
@@ -39,6 +41,10 @@ export default function Header() {
   const [resetSent,   setResetSent]   = useState(false);
   const [signupConfirm, setSignupConfirm] = useState(false);
 
+  useOuvrirAuth(useCallback((mode: "signin" | "signup") => {
+    setBurgerOpen(false); setAuthMode(mode); setAuthError(""); setSignupConfirm(false); setAuthOpen(true);
+  }, []));
+
   const resetAuth = (mode: "signin" | "signup" | "reset") => {
     setAuthMode(mode); setAuthError(""); setResetSent(false); setSignupConfirm(false);
     setAuthEmail(""); setAuthPwd(""); setAuthConfirm(""); setAuthName("");
@@ -48,7 +54,7 @@ export default function Header() {
     setAuthError("");
     if (authMode === "signin") {
       const { error } = await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPwd });
-      if (error) { setAuthError("Email ou mot de passe incorrect"); return; }
+      if (error) { setAuthError(messageErreurAuth(error)); return; }
       suivre("connexion");
       setAuthOpen(false); router.push("/salle-attente");
     } else if (authMode === "signup") {
@@ -73,7 +79,7 @@ export default function Header() {
 
         {/* Logo */}
         <Link href="/" style={{ display: "flex", alignItems: "center", flexShrink: 0, opacity: 1, animation: "none" }}>
-          <Image src="/logo.png" alt="Le Jeu de la Mort" width={52} height={52}
+          <Image src="/logo.png" alt="Le Jeu de la Mort" width={48} height={48}
             style={{ objectFit: "contain" }} priority />
         </Link>
 
@@ -87,6 +93,7 @@ export default function Header() {
             ] : []),
             { href: "/favoris",      label: "Favoris"     },
             { href: "/in-memoriam",  label: "In Memoriam" },
+            { href: "/regles",       label: "Règles"      },
           ].map(({ href, label }) => (
             <Link key={href} href={href} className={`h-nav-link${isActive(href) ? " active" : ""}`}>
               {label}
@@ -132,7 +139,7 @@ export default function Header() {
       </nav>
 
       {/* ── MENU MOBILE ── */}
-      <div className={`h-mobile-menu${burgerOpen ? " open" : ""}`} style={{ top: 64 }}>
+      <div className={`h-mobile-menu${burgerOpen ? " open" : ""}`}>
         {[
           { href: "/",              label: "Accueil"     },
           ...(user ? [
@@ -141,6 +148,7 @@ export default function Header() {
           ] : []),
           { href: "/favoris",       label: "Favoris"     },
           { href: "/in-memoriam",   label: "In Memoriam" },
+          { href: "/regles",        label: "Règles"      },
           ...(user ? [
             { href: "/gestion",     label: "Paramètres"  },
           ] : []),

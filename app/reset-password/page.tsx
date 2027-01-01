@@ -5,22 +5,28 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { supabase } from "@/lib/supabaseClient";
+import { recuperationEnCours } from "@/app/components/LienMotDePasse";
 import { useResetPassword } from "@/app/hooks/useResetPassword";
 
 type Step = "loading" | "form" | "success" | "error";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
-  const { updatePassword, loading } = useResetPassword();
+  const { updatePassword, requestReset, loading } = useResetPassword();
 
   const [step,        setStep]        = useState<Step>("loading");
   const [password,    setPassword]    = useState("");
   const [confirm,     setConfirm]     = useState("");
+  const [email,       setEmail]       = useState("");
+  const [renvoye,     setRenvoye]     = useState(false);
   const [error,       setError]       = useState("");
 
   // Supabase injecte la session depuis le hash de l'URL dès que detectSessionInUrl est actif.
   // On attend juste que onAuthStateChange la reçoive.
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("lien") === "invalide") { setStep("error"); return; }
+    if (recuperationEnCours()) { setStep("form"); return; }
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") {
         setStep("form");
@@ -38,6 +44,13 @@ export default function ResetPasswordPage() {
     };
   }, []);
 
+  const handleRenvoi = async () => {
+    setError("");
+    const result = await requestReset(email.trim());
+    if (!result.success) { setError(result.error ?? "Une erreur est survenue"); return; }
+    setRenvoye(true);
+  };
+
   const handleSubmit = async () => {
     setError("");
     if (password !== confirm) {
@@ -50,7 +63,7 @@ export default function ResetPasswordPage() {
       return;
     }
     setStep("success");
-    setTimeout(() => router.push("/"), 2500);
+    setTimeout(() => router.push("/salle-attente"), 2500);
   };
 
   return (
@@ -61,7 +74,7 @@ export default function ResetPasswordPage() {
       alignItems: "center",
       justifyContent: "center",
       padding: "24px",
-      background: "var(--dark)",
+      background: "var(--bg)",
     }}>
       <Image src="/logo.png" alt="Le Jeu de la Mort" width={64} height={64}
         style={{ objectFit: "contain", marginBottom: 32 }} priority />
@@ -90,9 +103,21 @@ export default function ResetPasswordPage() {
             <p className="h-auth-sub" style={{ marginBottom: 24 }}>
               Ce lien a expiré ou a déjà été utilisé.
             </p>
-            <button className="h-auth-submit" onClick={() => router.push("/")}>
-              Retour à l&apos;accueil
-            </button>
+            {renvoye ? (
+              <div className="h-auth-success">📬 Vérifie ta boîte mail : un nouveau lien arrive.</div>
+            ) : (<>
+              {error && <div className="h-auth-error">{error}</div>}
+              <div className="h-auth-field">
+                <label className="h-auth-label" htmlFor="email-reset">Email</label>
+                <input id="email-reset" className="h-auth-input" type="email" placeholder="ton@email.fr"
+                  value={email} onChange={e => setEmail(e.target.value)}
+                  onKeyDown={e => { if (e.key === "Enter") handleRenvoi(); }} />
+              </div>
+              <button className="h-auth-submit" onClick={handleRenvoi} disabled={loading}>
+                {loading ? "Envoi…" : "Recevoir un nouveau lien"}
+              </button>
+            </>)}
+            <button className="h-auth-link" onClick={() => router.push("/")}>Retour à l&apos;accueil</button>
           </>
         )}
 

@@ -210,29 +210,25 @@ export async function GET(request: NextRequest) {
                   {formatDate(ddn)}
                 </div>
               </div>
-              {ddd && (
-                <>
-                  <div style={{ display: 'flex', fontSize: 17.6, color: 'rgba(219,135,143,0.3)', marginTop: 18 }}>→</div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        fontSize: 14.08,
-                        fontWeight: 300,
-                        letterSpacing: '3px',
-                        textTransform: 'uppercase',
-                        color: 'rgba(219,135,143,0.5)',
-                        lineHeight: 1,
-                      }}
-                    >
-                      Décès
-                    </div>
-                    <div style={{ display: 'flex', fontSize: 19.84, fontWeight: 500, color: 'rgba(241,235,219,0.85)', lineHeight: 1 }}>
-                      {formatDate(ddd)}
-                    </div>
-                  </div>
-                </>
-              )}
+              <div style={{ display: 'flex', fontSize: 17.6, color: 'rgba(219,135,143,0.3)', marginTop: 18 }}>→</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    fontSize: 14.08,
+                    fontWeight: 300,
+                    letterSpacing: '3px',
+                    textTransform: 'uppercase',
+                    color: 'rgba(219,135,143,0.5)',
+                    lineHeight: 1,
+                  }}
+                >
+                  Décès
+                </div>
+                <div style={{ display: 'flex', fontSize: 19.84, fontWeight: 500, color: 'rgba(241,235,219,0.85)', lineHeight: 1 }}>
+                  {formatDate(ddd)}
+                </div>
+              </div>
             </div>
             {age !== null && (
               <div
