@@ -263,7 +263,7 @@
 /* ── Nav ── */
 .h-nav {
   position: fixed; top: 0; left: 0; right: 0;
-  z-index: 500; padding: 0 8%; height: 64px;
+  z-index: 500; padding: 0 8%; height: 76px;
   display: flex; align-items: center; justify-content: space-between;
   background: transparent;
   transition: background .4s ease, border-color .4s ease;
@@ -326,7 +326,7 @@
 
 /* Menu mobile */
 .h-mobile-menu {
-  position: fixed; top: 64px; left: 0; right: 0; z-index: 490;
+  position: fixed; top: 76px; left: 0; right: 0; z-index: 490;
   background: rgba(13,13,24,.96); backdrop-filter: blur(20px);
   border-bottom: 1px solid rgba(241,235,219,.06);
   display: flex; flex-direction: column; padding: 12px 0 20px;

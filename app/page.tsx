@@ -328,7 +328,7 @@ export default function HomePage() {
       <nav className={`h-nav${scrolled ? " scrolled" : ""}`}>
         {/* Logo */}
         <Link href="/" style={{ display: "flex", alignItems: "center", flexShrink: 0, opacity: 1, animation: "none" }}>
-          <Image src="/logo.png" alt="Le Jeu de la Mort" width={52} height={52}
+          <Image src="/logo.png" alt="Le Jeu de la Mort" width={48} height={48}
             style={{ objectFit: "contain" }} priority />
         </Link>
 
