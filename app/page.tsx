@@ -6,6 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { messageErreurAuth } from "@/lib/erreursAuth";
+import FlecheDates from "@/app/components/FlecheDates";
 import SearchOverlay from "@/app/components/SearchOverlay";
 import { supabase } from "@/lib/supabaseClient";
 import { suivre } from "@/lib/analytics";
@@ -90,7 +91,7 @@ function PaniniCard({ persona }: { persona: Persona }) {
           </div>
           {persona.ddd && (
             <>
-              <span className="pc-sep">→</span>
+              <FlecheDates />
               <div className="pc-date-item">
                 <span className="pc-date-lbl">Décès</span>
                 <span className="pc-date-val">{formatFr(persona.ddd)}</span>

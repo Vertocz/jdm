@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import FlecheDates from "@/app/components/FlecheDates";
 import { formatFr, calculAge, pointsPourAge, formatNomCarte } from "@/utils/fonctions";
 
 interface CandidatCardProps {
@@ -79,7 +80,7 @@ export default function CandidatCard({ candidat, showDescription = true }: Candi
             </div>
             {isDead && (
               <>
-                <span className="pc-sep">→</span>
+                <FlecheDates />
                 <div className="pc-date-item">
                   <span className="pc-date-lbl">Décès</span>
                   <span className="pc-date-val">{formatFr(candidat.ddd)}</span>

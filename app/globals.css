@@ -214,11 +214,15 @@
   padding: 0 12px 13px 11px; z-index: 3;
   display: flex; flex-direction: column; gap: 3px;
 }
-.panini-card .pc-dates { display: flex; align-items: flex-start; gap: 7px; }
+.panini-card .pc-dates { display: flex; align-items: flex-end; gap: 7px; }
 .panini-card .pc-date-item { display: flex; flex-direction: column; gap: 1px; }
 .panini-card .pc-date-lbl { font-size: .44rem; font-weight: 300; color: rgba(219,135,143,.8); letter-spacing: 1.5px; text-transform: uppercase; line-height: 1; }
-.panini-card .pc-date-val { font-size: .7rem; font-weight: 500; color: rgba(241,235,219,.85); line-height: 1; letter-spacing: .2px; }
-.panini-card .pc-sep     { color: rgba(219,135,143,.8); font-size: .55rem; margin-top: 9px; flex-shrink: 0; }
+.panini-card .pc-date-val { font-size: var(--taille-date, .7rem); font-weight: 500; color: rgba(241,235,219,.85); line-height: 1; letter-spacing: .2px; }
+.panini-card .pc-sep {
+  flex-shrink: 0; display: flex; align-items: center;
+  font-size: var(--taille-date, .7rem); height: 1em; color: rgba(219,135,143,.8);
+}
+.panini-card .pc-sep svg { display: block; width: 1em; height: auto; transform: translateY(-.075em); } /* milieu des chiffres */
 .panini-card .pc-age     { font-size: .55rem; font-weight: 300; color: rgba(241,235,219,.55); letter-spacing: 1.5px; text-transform: uppercase; }
 /* Dead card — accents dorés, pas de filtre global */
 .panini-card.dead .pc-strip {
@@ -243,7 +247,9 @@
   box-shadow: 0 3px 14px rgba(200,175,90,.4), 0 0 0 2px rgba(255,255,255,.06);
 }
 /* Deux dates côte à côte : un peu plus petites pour tenir dans le cadre */
-.panini-card.dead .pc-date-val { font-size: .62rem; }
+.panini-card.dead { --taille-date: .62rem; }
+/* « Naissance » est plus large que sa date : il ne doit pas décaler la flèche */
+.panini-card.dead .pc-date-lbl { width: 0; white-space: nowrap; }
 .panini-card.dead .pc-age {
   color: rgba(200,175,90,.8);
 }

@@ -9,6 +9,7 @@ import { useAddCandidat } from "@/app/hooks/useAddCandidat";
 import { ouvrirAuth } from "@/app/hooks/useOuvrirAuth";
 import { CandidatRecherche } from "@/types";
 import Link from "next/link";
+import FlecheDates from "@/app/components/FlecheDates";
 
 interface CandidatCardModalProps {
   candidat: CandidatRecherche;
@@ -134,17 +135,17 @@ export default function CandidatCardModal({
 
             {/* Infos */}
             <div className="pc-info">
-              <div className="pc-dates">
+              <div className="pc-dates" style={{ "--taille-date": ".78rem" } as React.CSSProperties}>
                 <div className="pc-date-item">
                   <span className="pc-date-lbl">Naissance</span>
-                  <span className="pc-date-val" style={{ fontSize: ".78rem" }}>{formatFr(candidat.ddn)}</span>
+                  <span className="pc-date-val">{formatFr(candidat.ddn)}</span>
                 </div>
                 {isDead && (
                   <>
-                    <span className="pc-sep">→</span>
+                    <FlecheDates />
                     <div className="pc-date-item">
                       <span className="pc-date-lbl">Décès</span>
-                      <span className="pc-date-val" style={{ fontSize: ".78rem" }}>{formatFr(ddd)}</span>
+                      <span className="pc-date-val">{formatFr(ddd)}</span>
                     </div>
                   </>
                 )}
