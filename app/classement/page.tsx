@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import { useSupabaseAuth } from "@/app/hooks/useSupabaseAuth";
+import InvitationConnexion from "@/app/components/InvitationConnexion";
 import SelecteurAnnees from "@/app/components/SelecteurAnnees";
 import CandidatCardModal from "@/app/components/CandidatCardModal";
 import { CandidatRecherche } from "@/types";
@@ -149,11 +150,7 @@ export default function Classement() {
 
   if (loading) return <div className="page-loading">Chargement…</div>;
   if (!user) return (
-    <div className="page-wrapper">
-      <div className="page-container">
-        <p className="empty-state">Connecte-toi pour voir le classement.</p>
-      </div>
-    </div>
+    <InvitationConnexion texte="Le classement est réservé aux joueurs." />
   );
   return <ContenuClassement />;
 }

@@ -6,6 +6,7 @@ import { calculAge, pointsPourAge, capitalizeFirst, formatNomCarte, formatFr, sa
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useAddCandidat } from "@/app/hooks/useAddCandidat";
+import { ouvrirAuth } from "@/app/hooks/useOuvrirAuth";
 import { CandidatRecherche } from "@/types";
 import Link from "next/link";
 
@@ -13,6 +14,8 @@ interface CandidatCardModalProps {
   candidat: CandidatRecherche;
   onClose: () => void;
   user?: User | null;
+  /** Personne non connectée : on l'invite à créer un compte. */
+  visiteur?: boolean;
   saison?: number;
   parisEnCours?: number;
   existingPariIds?: string[];
@@ -20,7 +23,7 @@ interface CandidatCardModalProps {
 }
 
 export default function CandidatCardModal({
-  candidat, onClose, user, saison, parisEnCours, existingPariIds, onCandidatAdded,
+  candidat, onClose, user, visiteur = false, saison, parisEnCours, existingPariIds, onCandidatAdded,
 }: CandidatCardModalProps) {
   const [message, setMessage] = useState("");
   const [showConfirm, setShowConfirm] = useState(false);
@@ -170,6 +173,19 @@ export default function CandidatCardModal({
               )}
             </div>
           </div>
+
+          {/* ── Visiteur : invitation à jouer ── */}
+          {visiteur && !isDead && (
+            <div style={{ width: 250, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+              <button className="invitation-btn" style={{ width: "100%", padding: "13px 8px" }}
+                onClick={() => { onClose(); ouvrirAuth("signup"); }}>
+                Crée ton compte pour parier
+              </button>
+              <button className="invitation-lien" onClick={() => { onClose(); ouvrirAuth("signin"); }}>
+                Déjà inscrit ? <span>Connecte-toi</span>
+              </button>
+            </div>
+          )}
 
           {/* ── Bouton ajouter / message ── */}
           {user && (

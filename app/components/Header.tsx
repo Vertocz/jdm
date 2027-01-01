@@ -1,13 +1,14 @@
 // app/components/Header.tsx
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { suivre } from "@/lib/analytics";
 import { useSupabaseAuth } from "@/app/hooks/useSupabaseAuth";
+import { useOuvrirAuth } from "@/app/hooks/useOuvrirAuth";
 import { useSignup } from "@/app/hooks/useSignUp";
 import { useResetPassword } from "@/app/hooks/useResetPassword";
 
@@ -38,6 +39,10 @@ export default function Header() {
   const [authError,   setAuthError]   = useState("");
   const [resetSent,   setResetSent]   = useState(false);
   const [signupConfirm, setSignupConfirm] = useState(false);
+
+  useOuvrirAuth(useCallback((mode: "signin" | "signup") => {
+    setBurgerOpen(false); setAuthMode(mode); setAuthError(""); setSignupConfirm(false); setAuthOpen(true);
+  }, []));
 
   const resetAuth = (mode: "signin" | "signup" | "reset") => {
     setAuthMode(mode); setAuthError(""); setResetSent(false); setSignupConfirm(false);

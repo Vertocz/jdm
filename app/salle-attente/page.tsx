@@ -5,6 +5,7 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useSupabaseAuth } from "@/app/hooks/useSupabaseAuth";
 import { useSearchCandidats } from "@/app/hooks/useSearchCandidats";
+import InvitationConnexion from "@/app/components/InvitationConnexion";
 import SelecteurAnnees from "@/app/components/SelecteurAnnees";
 import CandidatCard from "@/app/components/CandidatCard";
 import CandidatCardModal from "@/app/components/CandidatCardModal";
@@ -398,11 +399,7 @@ export default function SalleAttente() {
     </div>
   );
   if (!user) return (
-    <div style={{ minHeight: "100vh", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <p style={{ fontFamily:"'Outfit',sans-serif", color:"rgba(241,235,219,.35)", fontSize:".88rem" }}>
-        Tu dois être connecté pour voir cette page.
-      </p>
-    </div>
+    <InvitationConnexion texte="Connecte-toi pour retrouver ta salle d'attente." />
   );
 
   const parisForYear   = paris.filter(p => p.saison === selectedYear);

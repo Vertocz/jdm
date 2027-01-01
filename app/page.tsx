@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { suivre } from "@/lib/analytics";
 import { useSupabaseAuth } from "@/app/hooks/useSupabaseAuth";
+import { useOuvrirAuth } from "@/app/hooks/useOuvrirAuth";
 import { useSignup } from "@/app/hooks/useSignUp";
 import { useResetPassword } from "@/app/hooks/useResetPassword";
 import CandidatCardModal from "@/app/components/CandidatCardModal";
@@ -207,7 +208,7 @@ function PaniniCard({ persona }: { persona: Persona }) {
 // ── PAGE ───────────────────────────────────────────────────────────────────
 export default function HomePage() {
   const router    = useRouter();
-  const { user }  = useSupabaseAuth();
+  const { user, loading: authLoading } = useSupabaseAuth();
   const { signup, loading: signupLoading } = useSignup();
   const { requestReset, loading: resetLoading } = useResetPassword();
 
@@ -316,6 +317,10 @@ export default function HomePage() {
   }, []);
 
   // ── Auth ──────────────────────────────────────────────────────────────────
+  useOuvrirAuth(useCallback((mode: "signin" | "signup") => {
+    setBurgerOpen(false); setAuthMode(mode); setAuthError(""); setSignupConfirm(false); setAuthOpen(true);
+  }, []));
+
   const resetAuth = (mode: "signin" | "signup" | "reset") => {
     setAuthMode(mode); setAuthError(""); setResetSent(false); setSignupConfirm(false);
     setAuthEmail(""); setAuthPwd(""); setAuthConfirm(""); setAuthName("");
@@ -631,7 +636,7 @@ export default function HomePage() {
           onClick={() => setModalCand(null)}>
           <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:20 }}
             onClick={e => e.stopPropagation()}>
-            <CandidatCardModal candidat={modalCand} onClose={() => setModalCand(null)} user={user} />
+            <CandidatCardModal candidat={modalCand} onClose={() => setModalCand(null)} user={user} visiteur={!authLoading && !user} />
             <button onClick={() => setModalCand(null)}
               style={{ padding:"9px 24px", background:"transparent", border:"1px solid rgba(241,235,219,.14)", borderRadius:30, color:"rgba(241,235,219,.38)", fontFamily:"'Outfit',sans-serif", fontSize:".7rem", fontWeight:500, letterSpacing:2, textTransform:"uppercase", cursor:"pointer" }}>
               Fermer
