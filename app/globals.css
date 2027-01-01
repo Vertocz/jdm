@@ -689,6 +689,27 @@
 
 .year-pill-mention { margin-left: 6px; font-size: .55rem; font-weight: 700; letter-spacing: 1px; color: rgba(200,175,90,.8); }
 
+/* ── Règles du jeu ── */
+.regles { max-width: 560px; margin: 0 auto; padding: 48px 24px 80px; }
+.regles h1 { font-size: clamp(2rem,5vw,3.2rem); font-weight: 900; line-height: 1; letter-spacing: -1px; text-align: center; margin: 0 0 8px; }
+.regles-sous { text-align: center; font-size: .8rem; font-weight: 300; color: var(--rose); opacity: .8; margin: 0 0 40px; }
+.regles-etapes { list-style: none; margin: 0 0 44px; padding: 0; display: flex; flex-direction: column; gap: 24px; }
+.regles-etapes li { display: flex; gap: 16px; }
+.regles-num { flex-shrink: 0; width: 32px; font-size: 1.9rem; font-weight: 900; line-height: 1; color: var(--rose); }
+.regles h2 { font-size: 1.05rem; font-weight: 700; margin: 0 0 4px; }
+.regles p { line-height: 1.6; }
+.regles-etapes p, .regles-intro { font-size: .9rem; font-weight: 300; color: rgba(241,235,219,.65); margin: 0; }
+.regles h2.regles-titre { font-size: 1.3rem; font-weight: 800; }
+.regles-bareme { width: 100%; border-collapse: collapse; margin: 16px 0 44px; font-size: .9rem; }
+.regles-bareme th { text-align: left; font-size: .75rem; font-weight: 400; color: rgba(241,235,219,.55); padding: 0 0 8px; }
+.regles-bareme td { padding: 10px 0; border-top: 1px solid rgba(241,235,219,.08); }
+.regles-bareme th:last-child, .regles-bareme td:last-child { width: 50%; }
+.regles-bareme td div { display: flex; align-items: center; gap: 10px; }
+.regles-bareme td span { flex-shrink: 0; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--rose-deep), var(--rose)); }
+.regles-bareme b { font-weight: 800; color: var(--rose); }
+.regles-retour { display: block; width: max-content; margin: 36px auto 0; text-decoration: none; }
+.lien-regles { font-size: .88rem; font-weight: 400; color: var(--rose); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(219,135,143,.4); }
+
 /* ── Invitation à se connecter ── */
 .invitation {
   min-height: 70vh; padding: 48px 24px;

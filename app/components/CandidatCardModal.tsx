@@ -179,7 +179,7 @@ export default function CandidatCardModal({
             <div style={{ width: 250, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
               <button className="invitation-btn" style={{ width: "100%", padding: "13px 8px" }}
                 onClick={() => { onClose(); ouvrirAuth("signup"); }}>
-                Crée ton compte pour parier
+                Inscris-toi pour parier
               </button>
               <button className="invitation-lien" onClick={() => { onClose(); ouvrirAuth("signin"); }}>
                 Déjà inscrit ? <span>Connecte-toi</span>

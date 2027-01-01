@@ -424,6 +424,7 @@ export default function HomePage() {
           {user && <Link href="/classement" className="h-nav-link">Classement</Link>}
           <Link href="/favoris"     className="h-nav-link">Favoris</Link>
           <Link href="/in-memoriam" className="h-nav-link">In Memoriam</Link>
+          <Link href="/regles"      className="h-nav-link">Règles</Link>
         </div>
 
         {/* ── FIX 2 : roue crantée + déconnexion côté desktop ── */}
@@ -469,6 +470,7 @@ export default function HomePage() {
           ...(user ? [{ href: "/classement", label: "Classement", active: false }] : []),
           { href: "/in-memoriam",  label: "In Memoriam",active: false },
           { href: "/favoris",      label: "Favoris",    active: false },
+          { href: "/regles",       label: "Règles",     active: false },
           ...(user ? [
             { href: "/salle-attente", label: "Ma salle",   active: false },
             { href: "/gestion",       label: "Paramètres", active: false },
@@ -607,6 +609,7 @@ export default function HomePage() {
             </span>
             <span style={{ color:"rgba(241,235,219,.2)", fontSize:"1.1rem" }}>⌕</span>
           </button>
+          <Link href="/regles" className="lien-regles">Comment on joue ?</Link>
         </div>
 
         <div className="hero-right">

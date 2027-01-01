@@ -92,6 +92,7 @@ export default function Header() {
             ] : []),
             { href: "/favoris",      label: "Favoris"     },
             { href: "/in-memoriam",  label: "In Memoriam" },
+            { href: "/regles",       label: "Règles"      },
           ].map(({ href, label }) => (
             <Link key={href} href={href} className={`h-nav-link${isActive(href) ? " active" : ""}`}>
               {label}
@@ -146,6 +147,7 @@ export default function Header() {
           ] : []),
           { href: "/favoris",       label: "Favoris"     },
           { href: "/in-memoriam",   label: "In Memoriam" },
+          { href: "/regles",        label: "Règles"      },
           ...(user ? [
             { href: "/gestion",     label: "Paramètres"  },
           ] : []),
