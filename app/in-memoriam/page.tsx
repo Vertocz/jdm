@@ -3,6 +3,7 @@
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import { supabase } from "@/lib/supabaseClient";
+import { ecrireAnnee, lireAnnee } from "@/lib/anneeUrl";
 import SelecteurAnnees from "@/app/components/SelecteurAnnees";
 import CandidatCard from "@/app/components/CandidatCard";
 import { Candidat } from "@/types";
@@ -198,7 +199,7 @@ export default function InMemoriam() {
       });
 
       const ly = Object.keys(g).map(Number).sort((a, b) => b - a);
-      setGrouped(g); setYears(ly); setYear(ly[0] ?? null);
+      setGrouped(g); setYears(ly); setYear(ly.length ? lireAnnee(ly, ly[0]) : null);
     } catch { setError("Impossible de charger les données."); }
     finally  { setLoading(false); }
   };
@@ -244,7 +245,7 @@ export default function InMemoriam() {
           Ils nous ont quittés
         </p>
 
-        <SelecteurAnnees annees={years} annee={year} onChange={setYear} variante="or" debord={24} margeBas={0} />
+        <SelecteurAnnees annees={years} annee={year} onChange={a => { setYear(a); ecrireAnnee(a); }} variante="or" debord={24} margeBas={0} />
       </div>
 
       {/* ── SÉPARATEUR ── */}

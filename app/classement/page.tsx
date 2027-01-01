@@ -6,6 +6,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import { useSupabaseAuth } from "@/app/hooks/useSupabaseAuth";
 import InvitationConnexion from "@/app/components/InvitationConnexion";
+import { ecrireAnnee, lireAnnee } from "@/lib/anneeUrl";
 import SelecteurAnnees from "@/app/components/SelecteurAnnees";
 import CandidatCardModal from "@/app/components/CandidatCardModal";
 import { CandidatRecherche } from "@/types";
@@ -203,7 +204,7 @@ function ContenuClassement() {
           }));
         }
 
-        setCl(classements); setYears(listYears); setYear(listYears[0] ?? null);
+        setCl(classements); setYears(listYears); setYear(listYears.length ? lireAnnee(listYears, listYears[0]) : null);
       } catch { setError("Impossible de charger le classement."); }
       finally  { setLoading(false); }
     })();
@@ -268,7 +269,7 @@ function ContenuClassement() {
         }}>
           Saison {year}
         </p>
-        <SelecteurAnnees annees={years} annee={year} onChange={setYear} variante="plein" debord={24} />
+        <SelecteurAnnees annees={years} annee={year} onChange={a => { setYear(a); ecrireAnnee(a); }} variante="plein" debord={24} />
       </div>
 
       {classement.length === 0 ? (

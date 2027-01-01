@@ -5,6 +5,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import CandidatCard from "@/app/components/CandidatCard";
+import { ecrireAnnee, lireAnnee } from "@/lib/anneeUrl";
 import SelecteurAnnees from "@/app/components/SelecteurAnnees";
 import { coupDePoker as trouverCoupDePoker, pointsPourAge, calculAge, pariGagnant, pariEnCours, saisonEnCours } from "@/utils/fonctions";
 
@@ -61,7 +62,7 @@ export default function JoueurPage() {
       const cur = saisonEnCours();
       const uy = [...new Set(d.map((p: any) => p.saison) as number[])].sort((a, b) => b - a);
       if (!uy.includes(cur)) uy.unshift(cur);
-      setYears(uy); setYear(cur);
+      setYears(uy); setYear(lireAnnee(uy, cur));
     } catch { setError("Impossible de charger ce profil."); }
     finally { setLoading(false); }
   }, [userId]);
@@ -128,7 +129,7 @@ export default function JoueurPage() {
         </p>
 
         {/* Sélecteur d'années */}
-        <SelecteurAnnees annees={years} annee={year} onChange={setYear} anneesGagnees={victoiresSaisons} />
+        <SelecteurAnnees annees={years} annee={year} onChange={a => { setYear(a); ecrireAnnee(a); }} anneesGagnees={victoiresSaisons} />
       </div>
 
       {/* ── STATS ── */}

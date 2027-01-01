@@ -1,6 +1,7 @@
 // app/layout.tsx
 import "./globals.css";
 import ConditionalHeader from "./components/ConditionalHeader";
+import LienMotDePasse from "./components/LienMotDePasse";
 import SuiviJoueur from "./components/SuiviJoueur";
 
 export const metadata = {
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <SuiviJoueur />
+        <LienMotDePasse />
         <ConditionalHeader />
         <main>{children}</main>
       </body>

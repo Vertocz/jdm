@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { useSupabaseAuth } from "@/app/hooks/useSupabaseAuth";
 import { useSearchCandidats } from "@/app/hooks/useSearchCandidats";
 import InvitationConnexion from "@/app/components/InvitationConnexion";
+import { ecrireAnnee, lireAnnee } from "@/lib/anneeUrl";
 import SelecteurAnnees from "@/app/components/SelecteurAnnees";
 import CandidatCard from "@/app/components/CandidatCard";
 import CandidatCardModal from "@/app/components/CandidatCardModal";
@@ -360,7 +361,7 @@ export default function SalleAttente() {
     const uy = [...new Set(data_.map(p => p.saison))].sort((a, b) => b - a);
     if (!uy.includes(cur)) uy.unshift(cur);
     setYears(uy);
-    if (!yearInitialized.current) { setSelectedYear(cur); yearInitialized.current = true; }
+    if (!yearInitialized.current) { setSelectedYear(lireAnnee(uy, cur)); yearInitialized.current = true; }
   }, []);
 
   const doInit = useCallback(async (userId: string) => {
@@ -481,7 +482,7 @@ export default function SalleAttente() {
           </div>
         )}
 
-        <SelecteurAnnees annees={years} annee={selectedYear} onChange={setSelectedYear} anneesGagnees={victoiresSaisons} />
+        <SelecteurAnnees annees={years} annee={selectedYear} onChange={a => { setSelectedYear(a); ecrireAnnee(a); }} anneesGagnees={victoiresSaisons} />
       </div>
 
       {/* ── STATS ── grille responsive ── */}

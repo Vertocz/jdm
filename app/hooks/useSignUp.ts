@@ -1,5 +1,6 @@
 // hooks/useSignUp.ts
 import { useState } from "react";
+import { messageErreurAuth } from "@/lib/erreursAuth";
 import { supabase } from "@/lib/supabaseClient";
 import { suivre } from "@/lib/analytics";
 import { AuthError } from "@supabase/supabase-js";
@@ -70,7 +71,7 @@ export function useSignup(): UseSignupResult {
       console.error("Erreur lors de l'inscription:", err);
       return {
         success: false,
-        error: err instanceof Error ? err.message : "Une erreur est survenue lors de l'inscription",
+        error: messageErreurAuth(err),
       };
     } finally {
       setLoading(false);

@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
+import { messageErreurAuth } from "@/lib/erreursAuth";
 import { supabase } from "@/lib/supabaseClient";
 import { suivre } from "@/lib/analytics";
 import { useSupabaseAuth } from "@/app/hooks/useSupabaseAuth";
@@ -53,7 +54,7 @@ export default function Header() {
     setAuthError("");
     if (authMode === "signin") {
       const { error } = await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPwd });
-      if (error) { setAuthError("Email ou mot de passe incorrect"); return; }
+      if (error) { setAuthError(messageErreurAuth(error)); return; }
       suivre("connexion");
       setAuthOpen(false); router.push("/salle-attente");
     } else if (authMode === "signup") {

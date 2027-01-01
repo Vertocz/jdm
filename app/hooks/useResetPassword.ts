@@ -1,5 +1,6 @@
 // hooks/useResetPassword.ts
 import { useState } from "react";
+import { messageErreurAuth } from "@/lib/erreursAuth";
 import { supabase } from "@/lib/supabaseClient";
 
 interface UseResetPasswordResult {
@@ -19,7 +20,7 @@ export function useResetPassword(): UseResetPasswordResult {
       }
 
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${process.env.NEXT_PUBLIC_APP_URL ?? window.location.origin}/gestion`,
+        redirectTo: `${process.env.NEXT_PUBLIC_APP_URL ?? window.location.origin}/reset-password`,
       });
 
       if (error) throw error;
@@ -28,7 +29,7 @@ export function useResetPassword(): UseResetPasswordResult {
       console.error("Erreur reset password:", err);
       return {
         success: false,
-        error: err instanceof Error ? err.message : "Une erreur est survenue",
+        error: messageErreurAuth(err),
       };
     } finally {
       setLoading(false);
@@ -49,7 +50,7 @@ export function useResetPassword(): UseResetPasswordResult {
       console.error("Erreur update password:", err);
       return {
         success: false,
-        error: err instanceof Error ? err.message : "Une erreur est survenue",
+        error: messageErreurAuth(err),
       };
     } finally {
       setLoading(false);
