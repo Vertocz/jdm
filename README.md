@@ -48,6 +48,8 @@ npm run dev
 | `RESEND_API_KEY` | Envoi des emails |
 | `NEXT_PUBLIC_APP_URL` | URL publique du site (liens dans les emails), par défaut `https://lejeudelamort.fr` |
 | `ADMIN_EMAIL` | Facultatif : reçoit un email quand le cron de décès rencontre une erreur |
+| `POSTHOG_PROJECT_TOKEN` | Facultatif : jeton public du projet PostHog ; absent, aucune mesure d'audience |
+| `POSTHOG_HOST` | Facultatif : `https://eu.i.posthog.com` (serveurs européens) |
 
 ## Base de données
 

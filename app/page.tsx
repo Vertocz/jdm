@@ -7,6 +7,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
+import { suivre } from "@/lib/analytics";
 import { useSupabaseAuth } from "@/app/hooks/useSupabaseAuth";
 import { useSignup } from "@/app/hooks/useSignUp";
 import { useResetPassword } from "@/app/hooks/useResetPassword";
@@ -324,6 +325,7 @@ export default function HomePage() {
     if (authMode === "signin") {
       const { error } = await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPwd });
       if (error) { setAuthError("Email ou mot de passe incorrect"); return; }
+      suivre("connexion");
       setAuthOpen(false); router.push("/salle-attente");
     } else if (authMode === "signup") {
       const result = await signup({ email: authEmail, password: authPwd, confirmPassword: authConfirm, displayName: authName });

@@ -1,6 +1,7 @@
 // hooks/useAddCandidat.ts
 import { useState, useCallback, useRef } from "react";
 import { supabase } from "@/lib/supabaseClient";
+import { suivre } from "@/lib/analytics";
 import { CandidatRecherche } from "@/types";
 
 interface AddCandidatResult {
@@ -44,6 +45,7 @@ export function useAddCandidat(userId: string | undefined): UseAddCandidatResult
 
         const data = await res.json();
         if (!res.ok) return { success: false, error: data.error ?? "Une erreur est survenue" };
+        suivre("pari_ajoute", { saison });
         return { success: true };
       } catch (err: unknown) {
         console.error("Erreur addCandidat:", err);

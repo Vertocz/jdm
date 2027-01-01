@@ -1,6 +1,7 @@
 // hooks/useSignUp.ts
 import { useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
+import { suivre } from "@/lib/analytics";
 import { AuthError } from "@supabase/supabase-js";
 import { pseudoDejaPris, validerPseudo } from "@/utils/pseudo";
 
@@ -60,6 +61,8 @@ export function useSignup(): UseSignupResult {
       }
 
       if (!authData.user) return { success: false, error: "Erreur lors de la création du compte" };
+
+      suivre("inscription");
 
       // Si session est null, Supabase attend une confirmation email
       return { success: true, needsConfirmation: !authData.session };

@@ -10,6 +10,13 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
 
+  // Valeurs publiques, intégrées au code du navigateur (lib/analytics.ts).
+  // Ne jamais ajouter de secret ici.
+  env: {
+    POSTHOG_PROJECT_TOKEN: process.env.POSTHOG_PROJECT_TOKEN ?? "",
+    POSTHOG_HOST: process.env.POSTHOG_HOST ?? "",
+  },
+
   images: {
     // Les photos viennent de Wikimedia Commons, servies telles quelles.
     unoptimized: true,

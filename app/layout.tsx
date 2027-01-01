@@ -1,6 +1,7 @@
 // app/layout.tsx
 import "./globals.css";
 import ConditionalHeader from "./components/ConditionalHeader";
+import SuiviJoueur from "./components/SuiviJoueur";
 
 export const metadata = {
   title: "Le Jeu de la Mort",
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
       </head>
       <body>
+        <SuiviJoueur />
         <ConditionalHeader />
         <main>{children}</main>
       </body>
