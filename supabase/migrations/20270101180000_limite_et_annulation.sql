@@ -1,0 +1,41 @@
+-- Le Jeu de la Mort — limite de 10 paris fiable et annulation d'un décès.
+-- À lancer une fois dans Supabase (SQL Editor). Peut être relancé sans risque.
+
+-- 1. Limite de 10 paris : les ajouts d'un même joueur pour une même saison
+--    passent l'un après l'autre, même envoyés exactement en même temps.
+create or replace function public.check_limite_10_paris()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  perform pg_advisory_xact_lock(hashtextextended(new.joueur::text || ':' || new.saison, 0));
+  if (select count(*) from public.paris
+      where joueur = new.joueur and mort = false and saison = new.saison) >= 10 then
+    raise exception 'Tu as déjà 10 paris actifs pour cette saison !';
+  end if;
+  return new;
+end;
+$$;
+
+-- 2. Annuler un décès annoncé à tort : le candidat redevient vivant, ses paris
+--    de la saison repassent en cours et les rangs sont recalculés, d'un bloc.
+--    Un joueur qui a déjà remplacé ce pari peut se retrouver avec 11 paris.
+create or replace function public.annuler_deces(p_candidat int, p_ddd date)
+returns boolean
+language plpgsql
+set search_path = public
+as $$
+declare
+  v_saison int := extract(year from p_ddd)::int;
+begin
+  update public.candidats set ddd = null where id = p_candidat and ddd = p_ddd;
+  if not found then return false; end if;
+  update public.paris set mort = false where candidat_id = p_candidat and saison = v_saison;
+  perform public.refresh_victoires(v_saison);
+  return true;
+end;
+$$;
+
+revoke execute on function public.annuler_deces(int, date) from public, anon, authenticated;
+grant execute on function public.annuler_deces(int, date), public.refresh_victoires(int) to service_role;

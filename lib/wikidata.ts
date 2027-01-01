@@ -63,6 +63,12 @@ export function hasClaim(claims: Record<string, Claim[]> | undefined, prop: stri
   return (claims?.[prop] ?? []).some(c => c.rank !== 'deprecated');
 }
 
+/** Nature de l'élément (P31) = être humain (Q5) : écarte chevaux, chiens, personnages… */
+export function estHumain(claims: Record<string, Claim[]> | undefined): boolean {
+  return (claims?.P31 ?? []).some(c =>
+    c.rank !== 'deprecated' && (c.mainsnak?.datavalue?.value as { id?: string } | undefined)?.id === 'Q5');
+}
+
 export interface WikidataPersonne {
   wikidata_id: string;
   nom: string;
@@ -71,7 +77,7 @@ export interface WikidataPersonne {
   decede: boolean;
   photo: string | null;
   description: string;
-  estPersonne: boolean; // a une date de naissance (P569)
+  estPersonne: boolean; // un être humain (P31 = Q5) avec une date de naissance (P569)
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -87,7 +93,7 @@ export function entityToPersonne(id: string, entity: any, fallbackLabel?: string
     decede: hasClaim(claims, 'P570'),
     photo: photoRaw ? photoRaw.replace(/ /g, '_') : null,
     description: entity?.descriptions?.fr?.value || entity?.descriptions?.en?.value || fallbackDescription || '',
-    estPersonne: hasClaim(claims, 'P569'),
+    estPersonne: estHumain(claims) && hasClaim(claims, 'P569'),
   };
 }
 
