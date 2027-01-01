@@ -331,6 +331,12 @@ export default function SalleAttente() {
   const [years,         setYears]         = useState<number[]>([]);
   const [loading,       setLoading]       = useState(true);
   const [error,         setError]         = useState<string | null>(null);
+  const [confirmation,  setConfirmation]  = useState<string | null>(null);
+  useEffect(() => {
+    if (!confirmation) return;
+    const t = setTimeout(() => setConfirmation(null), 4000);
+    return () => clearTimeout(t);
+  }, [confirmation]);
   const [searchOpen,    setSearchOpen]    = useState(false);
   const [screenW,      setScreenW]      = useState(800);
 
@@ -386,6 +392,7 @@ export default function SalleAttente() {
   }, [authLoading, user, doInit]);
 
   const handleAdded = async () => {
+    setConfirmation(selected?.nom ?? null);
     setSelected(null);
     setSelectedYear(saisonEnCours());
     if (user) { try { await loadParis(user.id); } catch {} }
@@ -416,13 +423,20 @@ export default function SalleAttente() {
   const actifsSaison   = parisSaison.filter(p => pariEnCours(p, p.candidats)).length;
   // Un pari gagnant libère une place : seuls les paris en cours comptent.
   const salleComplete  = actifsSaison >= MAX_PARIS;
+  // Les ajouts vont dans la saison en cours : rien à ajouter depuis une saison passée.
+  const peutAjouter    = !salleComplete && selectedYear === saison;
   const existingIds    = parisSaison.map(p => p.candidats?.wikidata_id).filter(Boolean) as string[];
 
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
 
+      {/* ── Pari enregistré ── */}
+      <div role="status" className={`pari-ok${confirmation ? " visible" : ""}`}>
+        {confirmation && <><b>{confirmation}</b> rejoint ta salle d&apos;attente. <span>{actifsSaison}/{MAX_PARIS}</span></>}
+      </div>
+
       {/* ── OVERLAY DE RECHERCHE ── */}
-      {searchOpen && !salleComplete && (
+      {searchOpen && peutAjouter && (
         <SearchOverlay
           onSelect={c => setSelected(c)}
           onClose={() => setSearchOpen(false)}
@@ -491,8 +505,8 @@ export default function SalleAttente() {
         )}
       </div>
 
-      {/* ── BOUTON RECHERCHE ── masqué quand la salle est complète ── */}
-      {!salleComplete && (
+      {/* ── BOUTON RECHERCHE ── masqué si la salle est complète ou la saison passée ── */}
+      {peutAjouter && (
         <div style={{ maxWidth: 480, margin: "0 auto 52px", padding: "0 20px" }}>
           <p style={{
             fontFamily: "'Outfit', sans-serif",
@@ -538,7 +552,7 @@ export default function SalleAttente() {
       <div style={{ padding: "0 24px 60px", maxWidth: 1200, margin: "0 auto" }}>
         <SectionHeader label="Paris en cours" count={enCours.length} max={MAX_PARIS} />
         {enCours.length === 0 ? (
-          <EmptySection label={`Aucun pari en cours pour ${selectedYear}.`} cta={salleComplete ? undefined : "Clique sur le champ ci-dessus pour ajouter une personnalité."} />
+          <EmptySection label={`Aucun pari en cours pour ${selectedYear}.`} cta={!peutAjouter ? undefined : "Clique sur le champ ci-dessus pour ajouter une personnalité."} />
         ) : (
           <CardGrid items={enCours.map(p => p.candidats)} screenW={screenW} />
         )}

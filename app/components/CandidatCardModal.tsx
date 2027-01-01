@@ -49,7 +49,7 @@ export default function CandidatCardModal({
   const canAdd      = !!user && !isDead && (parisEnCours !== undefined ? parisEnCours < 10 : true);
   const alreadyAdded = existingPariIds?.includes(candidat.wikidata_id);
   const showButton   = user && !alreadyAdded && canAdd;
-  const disabledMsg  = alreadyAdded ? "Déjà dans ta salle d'attente" : !canAdd ? "Tu as déjà 10 candidats" : null;
+  const disabledMsg  = alreadyAdded ? "Déjà dans ta salle d'attente" : !canAdd ? "Ta salle d'attente est complète" : null;
 
   const photoUrl = candidat.photo
     ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(candidat.photo.replace(/ /g, "_"))}`

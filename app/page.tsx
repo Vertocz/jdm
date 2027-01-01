@@ -13,7 +13,7 @@ import { useOuvrirAuth } from "@/app/hooks/useOuvrirAuth";
 import { useSignup } from "@/app/hooks/useSignUp";
 import { useResetPassword } from "@/app/hooks/useResetPassword";
 import CandidatCardModal from "@/app/components/CandidatCardModal";
-import { calculAge, pointsPourAge, formatNomCarte, formatFr } from "@/utils/fonctions";
+import { pariEnCours, saisonEnCours, calculAge, pointsPourAge, formatNomCarte, formatFr } from "@/utils/fonctions";
 import { CandidatRecherche } from "@/types";
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -243,6 +243,23 @@ export default function HomePage() {
         }
       });
   }, []);
+
+  // ── Paris du joueur : pour ne pas proposer un ajout impossible ─────────────
+  const [mesParis, setMesParis] = useState<{ enCours: number; ids: string[] } | null>(null);
+  const userId = user?.id;
+  const chargerMesParis = useCallback(async () => {
+    if (!userId) { setMesParis(null); return; }
+    const saison = saisonEnCours();
+    const { data } = await supabase.from("paris")
+      .select("saison, candidats ( wikidata_id, ddd )").eq("joueur", userId).eq("saison", saison);
+    if (!data) return;
+    const paris = data as unknown as Array<{ saison: number; candidats: { wikidata_id: string | null; ddd: string | null } | null }>;
+    setMesParis({
+      enCours: paris.filter(p => pariEnCours(p, p.candidats)).length,
+      ids: paris.map(p => p.candidats?.wikidata_id).filter((id): id is string => !!id),
+    });
+  }, [userId]);
+  useEffect(() => { chargerMesParis(); }, [chargerMesParis]);
 
   // ── Scroll nav ────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -639,7 +656,8 @@ export default function HomePage() {
           onClick={() => setModalCand(null)}>
           <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:20 }}
             onClick={e => e.stopPropagation()}>
-            <CandidatCardModal candidat={modalCand} onClose={() => setModalCand(null)} user={user} visiteur={!authLoading && !user} />
+            <CandidatCardModal candidat={modalCand} onClose={() => setModalCand(null)} user={user} visiteur={!authLoading && !user}
+              parisEnCours={mesParis?.enCours} existingPariIds={mesParis?.ids} onCandidatAdded={chargerMesParis} />
             <button onClick={() => setModalCand(null)}
               style={{ padding:"9px 24px", background:"transparent", border:"1px solid rgba(241,235,219,.14)", borderRadius:30, color:"rgba(241,235,219,.6)", fontFamily:"'Outfit',sans-serif", fontSize:".7rem", fontWeight:500, letterSpacing:2, textTransform:"uppercase", cursor:"pointer" }}>
               Fermer
