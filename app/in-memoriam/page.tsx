@@ -118,8 +118,8 @@ function Carousel({ items }: { items: Candidat[] }) {
           marginTop: 24,
         }}>
           {/* Flèche précédent */}
-          <button onClick={prev} style={btnStyle}>
-            ←
+          <button onClick={prev} style={btnStyle} aria-label="Précédent">
+            <Fleche sens="gauche" />
           </button>
 
           {/* Points de navigation */}
@@ -141,12 +141,22 @@ function Carousel({ items }: { items: Candidat[] }) {
           </div>
 
           {/* Flèche suivant */}
-          <button onClick={next} style={btnStyle}>
-            →
+          <button onClick={next} style={btnStyle} aria-label="Suivant">
+            <Fleche sens="droite" />
           </button>
         </div>
       )}
     </div>
+  );
+}
+
+/** En SVG : le caractère « ← » n'est pas centré en hauteur dans toutes les polices. */
+function Fleche({ sens }: { sens: "gauche" | "droite" }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"
+      strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={sens === "gauche" ? "M12 7H2M5.5 3.5 2 7l3.5 3.5" : "M2 7h10M8.5 3.5 12 7l-3.5 3.5"} />
+    </svg>
   );
 }
 
@@ -162,6 +172,7 @@ const btnStyle: React.CSSProperties = {
   display: "flex", alignItems: "center", justifyContent: "center",
   transition: "all .2s ease",
   flexShrink: 0,
+  padding: 0,
 };
 
 /* ── Page principale ────────────────────────────────────────────────────── */
