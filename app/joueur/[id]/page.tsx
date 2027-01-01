@@ -5,7 +5,8 @@ import { useEffect, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import CandidatCard from "@/app/components/CandidatCard";
-import { pointsPourAge, calculAge, pariGagnant, pariEnCours, saisonEnCours } from "@/utils/fonctions";
+import SelecteurAnnees from "@/app/components/SelecteurAnnees";
+import { coupDePoker as trouverCoupDePoker, pointsPourAge, calculAge, pariGagnant, pariEnCours, saisonEnCours } from "@/utils/fonctions";
 
 export default function JoueurPage() {
   const { id: userId } = useParams() as { id: string };
@@ -86,7 +87,7 @@ export default function JoueurPage() {
 
   const totalPoints    = gagnants.reduce((s: number, p: any) => s + pointsPourAge(calculAge(p.candidats.ddn, p.candidats.ddd)), 0);
   const enCoursAvecAge = enCours.map((p: any) => ({ ...p, age: calculAge(p.candidats.ddn, p.candidats.ddd) }));
-  const coupDePoker    = enCoursAvecAge.length > 0 ? enCoursAvecAge.reduce((best: any, p: any) => ((p.age ?? 999) < (best.age ?? 999) ? p : best)) : null;
+  const coupDePoker    = trouverCoupDePoker(enCoursAvecAge);
   const moyenneAge     = enCoursAvecAge.length > 0 ? Math.round(enCoursAvecAge.reduce((s: number, p: any) => s + (p.age ?? 0), 0) / enCoursAvecAge.length) : 0;
 
   return (
@@ -127,30 +128,7 @@ export default function JoueurPage() {
         </p>
 
         {/* Sélecteur d'années */}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", marginBottom: 32, padding: "0 16px" }}>
-          {years.map(y => {
-            const isWon    = victoiresSaisons.has(y);
-            const isActive = y === year;
-            return (
-              <button key={y} onClick={() => setYear(y)} style={{
-                padding: "7px 18px", borderRadius: 30, cursor: "pointer", flexShrink: 0,
-                fontFamily: "'Outfit',sans-serif", fontSize: ".7rem",
-                fontWeight: isWon ? 700 : 500,
-                letterSpacing: "1.5px", textTransform: "uppercase",
-                border: isActive
-                  ? `1px solid ${isWon ? "rgba(200,175,90,.8)" : "rgba(219,135,143,.7)"}`
-                  : `1px solid ${isWon ? "rgba(200,175,90,.35)" : "rgba(241,235,219,.15)"}`,
-                background: isActive
-                  ? (isWon ? "rgba(200,175,90,.15)" : "rgba(219,135,143,.15)")
-                  : (isWon ? "rgba(200,175,90,.07)" : "transparent"),
-                color: isWon
-                  ? "rgba(200,175,90,.9)"
-                  : (isActive ? "var(--rose)" : "rgba(241,235,219,.4)"),
-                transition: "all .22s ease",
-              }}>{y}</button>
-            );
-          })}
-        </div>
+        <SelecteurAnnees annees={years} annee={year} onChange={setYear} anneesGagnees={victoiresSaisons} />
       </div>
 
       {/* ── STATS ── */}

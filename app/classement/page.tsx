@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import { useSupabaseAuth } from "@/app/hooks/useSupabaseAuth";
+import SelecteurAnnees from "@/app/components/SelecteurAnnees";
 import CandidatCardModal from "@/app/components/CandidatCardModal";
 import { CandidatRecherche } from "@/types";
 
@@ -258,19 +259,7 @@ function ContenuClassement() {
         }}>
           Saison {year}
         </p>
-        <div style={{
-          display: "flex", flexWrap: "wrap", gap: 8,
-          justifyContent: "center", marginBottom: 32,
-          overflowX: "auto", WebkitOverflowScrolling: "touch" as const,
-          scrollbarWidth: "none" as const, padding: "0 4px",
-        }}>
-          {years.map(y => (
-            <button key={y} className={`year-pill${y === year ? " active" : ""}`}
-              style={{ flexShrink: 0 }}
-              onClick={() => setYear(y)}>{y}
-            </button>
-          ))}
-        </div>
+        <SelecteurAnnees annees={years} annee={year} onChange={setYear} variante="plein" debord={24} />
       </div>
 
       {classement.length === 0 ? (

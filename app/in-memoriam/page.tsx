@@ -3,6 +3,7 @@
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import { supabase } from "@/lib/supabaseClient";
+import SelecteurAnnees from "@/app/components/SelecteurAnnees";
 import CandidatCard from "@/app/components/CandidatCard";
 import { Candidat } from "@/types";
 import { annee } from "@/lib/regles";
@@ -232,30 +233,7 @@ export default function InMemoriam() {
           Ils nous ont quittés
         </p>
 
-        {/* Sélecteur d'années — centré explicitement */}
-        <div style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: 8,
-          justifyContent: "center",   // ← le fix du collage à gauche
-          marginBottom: 0,
-        }}>
-          {years.map(y => (
-            <button key={y} onClick={() => setYear(y)} style={{
-              padding: "7px 18px", borderRadius: 30,
-              fontFamily: "'Outfit', sans-serif",
-              fontSize: ".7rem", fontWeight: 500, letterSpacing: "1.5px",
-              textTransform: "uppercase", cursor: "pointer",
-              border: y === year ? "1px solid rgba(200,175,90,.7)" : "1px solid rgba(241,235,219,.12)",
-              background: y === year ? "rgba(200,175,90,.15)" : "transparent",
-              color: y === year ? "rgba(200,175,90,.9)" : "rgba(241,235,219,.35)",
-              transition: "all .22s ease",
-              flexShrink: 0,
-            }}>
-              {y}
-            </button>
-          ))}
-        </div>
+        <SelecteurAnnees annees={years} annee={year} onChange={setYear} variante="or" debord={24} margeBas={0} />
       </div>
 
       {/* ── SÉPARATEUR ── */}

@@ -5,6 +5,7 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import CandidatCard from "@/app/components/CandidatCard";
+import SelecteurAnnees from "@/app/components/SelecteurAnnees";
 import { annee, pariGagnant } from "@/utils/fonctions";
 
 export default function PageCandidat({ params }: { params: Promise<{ id: string }> }) {
@@ -176,35 +177,17 @@ export default function PageCandidat({ params }: { params: Promise<{ id: string 
           <div style={{ maxWidth: 600, margin: "0 auto", padding: "0 20px" }}>
 
             {/* Pills d'années */}
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 20, justifyContent: "center" }}>
-              {years.map(y => {
-                const isActive  = y === year;
-                const isWinYear = isDead && y === deathYear;
-                return (
-                  <button
-                    key={y}
-                    onClick={() => setYear(y)}
-                    style={{
-                      padding: "7px 18px", borderRadius: 30, cursor: "pointer",
-                      fontFamily: "'Outfit',sans-serif", fontSize: ".7rem", fontWeight: 500,
-                      letterSpacing: "1.5px", textTransform: "uppercase",
-                      border: isActive ? `1px solid ${accentBorder}` : "1px solid rgba(241,235,219,.12)",
-                      background: isActive ? accentBg : "transparent",
-                      color: isActive ? accentColor : "rgba(241,235,219,.35)",
-                      transition: "all .2s ease",
-                      display: "flex", alignItems: "center", gap: 6,
-                    }}
-                  >
-                    {y}
-                    {isWinYear && (
-                      <span style={{ fontSize: ".55rem", fontWeight: 700, color: "rgba(200,175,90,.8)", letterSpacing: "1px" }}>
-                        WIN
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+            {year !== null && (
+              <SelecteurAnnees
+                annees={years}
+                annee={year}
+                onChange={setYear}
+                variante={isDead ? "or" : "rose"}
+                mention={deathYear !== null ? { annee: deathYear, texte: "WIN" } : undefined}
+                debord={20}
+                margeBas={20}
+              />
+            )}
 
             {/* Liste */}
             {votesYear.length === 0 ? (

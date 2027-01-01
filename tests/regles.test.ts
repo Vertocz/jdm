@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { annee, aujourdhuiParis, calculAge, pariEnCours, pariGagnant, pointsPourAge, saisonEnCours } from "../lib/regles";
+import { annee, aujourdhuiParis, calculAge, coupDePoker, pariEnCours, pariGagnant, pointsPourAge, saisonEnCours } from "../lib/regles";
 
 describe("calculAge", () => {
   it("compte les années révolues", () => {
@@ -73,5 +73,22 @@ describe("saisonEnCours", () => {
   it("bascule à minuit heure de Paris, pas à minuit UTC", () => {
     expect(saisonEnCours(new Date("2026-12-31T22:59:00Z"))).toBe(2026);
     expect(saisonEnCours(new Date("2026-12-31T23:00:00Z"))).toBe(2027);
+  });
+});
+
+describe("coupDePoker", () => {
+  const salle = (...ages: (number | null)[]) => ages.map(age => ({ age }));
+  it("désigne le candidat nettement plus jeune que les autres", () => {
+    expect(coupDePoker(salle(88, 71, 90))?.age).toBe(71);
+    expect(coupDePoker(salle(80, 75))?.age).toBe(75);
+  });
+  it("ne désigne personne si l'écart est trop faible", () => {
+    expect(coupDePoker(salle(80, 76, 90))).toBeNull();
+    expect(coupDePoker(salle(71, 71, 90))).toBeNull();
+  });
+  it("ne désigne personne sans point de comparaison", () => {
+    expect(coupDePoker([])).toBeNull();
+    expect(coupDePoker(salle(71))).toBeNull();
+    expect(coupDePoker(salle(71, null))).toBeNull();
   });
 });

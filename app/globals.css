@@ -642,15 +642,28 @@
 }
 
 /* Sélecteur d'années */
-.year-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
-  margin-bottom: 32px;
+.annees {
+  --fg: 0px; --fd: 0px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fg), #000 calc(100% - var(--fd)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fg), #000 calc(100% - var(--fd)), transparent);
+}
+.annees::-webkit-scrollbar { display: none; }
+.annees.fondu-gauche { --fg: 56px; }
+.annees.fondu-droite { --fd: 56px; }
+/* max-content + marges auto : centré si ça tient, défilable sinon */
+.annees-ligne {
+  display: flex; gap: 8px;
+  width: max-content;
+  margin: 0 auto;
+  padding: 4px 24px;
 }
 
 .year-pill {
+  flex-shrink: 0;
   padding: 7px 18px;
   border-radius: 30px;
   font-family: 'Outfit', sans-serif;
@@ -664,6 +677,12 @@
 }
 .year-pill:hover  { color: rgba(241,235,219,.7); border-color: rgba(241,235,219,.3); }
 .year-pill.active { background: var(--rose); color: #0d0d18; border-color: var(--rose); }
+.year-pill.rose.active { background: rgba(219,135,143,.15); color: var(--rose); border-color: rgba(219,135,143,.7); }
+.year-pill.or.active { background: rgba(200,175,90,.15); color: rgba(200,175,90,.9); border-color: rgba(200,175,90,.7); }
+.year-pill.gagnee { background: rgba(200,175,90,.07); color: rgba(200,175,90,.9); border-color: rgba(200,175,90,.35); font-weight: 700; }
+.year-pill.gagnee.active { background: rgba(200,175,90,.15); color: rgba(200,175,90,.9); border-color: rgba(200,175,90,.8); }
+
+.year-pill-mention { margin-left: 6px; font-size: .55rem; font-weight: 700; letter-spacing: 1px; color: rgba(200,175,90,.8); }
 
 /* Stats grid */
 .stats-grid {
@@ -1013,22 +1032,6 @@
   .section-heading-row {
     margin-bottom: 16px !important;
   }
-}
-
-/* Sélecteur d'années — scroll horizontal sur mobile */
-@media (max-width: 500px) {
-  .year-pills {
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    justify-content: flex-start !important;
-    padding: 4px 16px 12px !important;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    margin-left: -16px !important;
-    margin-right: -16px !important;
-  }
-  .year-pills::-webkit-scrollbar { display: none; }
-  .year-pill { flex-shrink: 0; }
 }
 
 /* Hero — responsive */
