@@ -79,7 +79,7 @@ function Carousel({ items }: { items: Candidat[] }) {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        minHeight: 320,
+        minHeight: 300,
         position: "relative",
       }}>
         <div
@@ -92,17 +92,18 @@ function Carousel({ items }: { items: Candidat[] }) {
         </div>
       </div>
 
-      {/* Nom + description sous la carte */}
-      <div style={{ textAlign: "center", marginTop: 16, padding: "0 24px", minHeight: 48 }}>
+      {/* Description : 3 lignes réservées (au-delà, « … »), pour que les flèches
+          restent en place. Le texte complet est sur la fiche du candidat. */}
+      <div style={{ textAlign: "center", marginTop: 16, fontSize: ".78rem", lineHeight: 1.6, minHeight: "4.8em" }}>
         {items[idx].description && (
           <p style={{
             fontFamily: "'Outfit', sans-serif",
-            fontSize: ".78rem", fontWeight: 300,
+            fontWeight: 300,
             color: "rgba(200,175,90,.8)",
             fontStyle: "italic",
-            lineHeight: 1.6,
             maxWidth: 340,
             margin: "0 auto",
+            display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 3, overflow: "hidden",
           }}>
             {items[idx].description.charAt(0).toUpperCase() + items[idx].description.slice(1)}
           </p>
@@ -116,7 +117,7 @@ function Carousel({ items }: { items: Candidat[] }) {
           alignItems: "center",
           justifyContent: "center",
           gap: 20,
-          marginTop: 24,
+          marginTop: 8,
         }}>
           {/* Flèche précédent */}
           <button onClick={prev} style={btnStyle} aria-label="Précédent">
@@ -224,15 +225,15 @@ export default function InMemoriam() {
   const liste = grouped[year] ?? [];
 
   return (
-    <div style={{ background: "var(--bg)", paddingBottom: 40 }}>
+    <div style={{ background: "var(--bg)", paddingBottom: 20 }}>
 
       {/* ── EN-TÊTE ── */}
-      <div style={{ padding: "48px 24px 32px", textAlign: "center" }}>
+      <div style={{ padding: "28px 24px 24px", textAlign: "center" }}>
         <h1 style={{
           fontFamily: "'Outfit', sans-serif",
           fontSize: "clamp(2rem,5vw,3.2rem)",
           fontWeight: 900, lineHeight: 1,
-          letterSpacing: "-1px", color: "var(--cream)", marginBottom: 6,
+          letterSpacing: "-1px", color: "var(--cream)", margin: "0 0 10px",
         }}>
           In Memoriam
         </h1>
@@ -240,7 +241,7 @@ export default function InMemoriam() {
           fontFamily: "'Outfit', sans-serif",
           fontSize: ".7rem", fontWeight: 300,
           letterSpacing: "5px", textTransform: "uppercase",
-          color: "rgba(200,175,90,.8)", marginBottom: 28,
+          color: "rgba(200,175,90,.8)", margin: "0 0 18px",
         }}>
           Ils nous ont quittés
         </p>
@@ -251,7 +252,7 @@ export default function InMemoriam() {
       {/* ── SÉPARATEUR ── */}
       <div style={{
         display: "flex", alignItems: "center", gap: 16,
-        maxWidth: 400, margin: "0 auto 40px",
+        maxWidth: 400, margin: "0 auto 26px",
         padding: "0 24px",
       }}>
         <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, transparent, rgba(200,175,90,.25))" }} />
