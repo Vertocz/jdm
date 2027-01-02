@@ -75,7 +75,7 @@ export default function Favoris() {
   const maxVotesYear = topYear[0]?.totalVotes ?? 1;
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg)", paddingBottom: 80 }}>
+    <div style={{ background: "var(--bg)", paddingBottom: 16 }}>
 
       {/* ── EN-TÊTE ── */}
       <div style={{ padding: "48px 24px 0", textAlign: "center" }}>

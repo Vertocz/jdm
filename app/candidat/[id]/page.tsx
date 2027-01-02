@@ -83,7 +83,7 @@ export default function PageCandidat({ params }: { params: Promise<{ id: string 
   const scaledH    = Math.round(CARD_H * cardScale);
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg)", paddingBottom: 80 }}>
+    <div style={{ background: "var(--bg)", paddingBottom: 80 }}>
 
       {/* ══ CARTE PANINI HERO ═══════════════════════════════════════════════ */}
       <div style={{ padding: "52px 24px 0", display: "flex", flexDirection: "column", alignItems: "center" }}>

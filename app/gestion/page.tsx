@@ -91,7 +91,7 @@ export default function GestionPage() {
   if (loading) return <div className="page-loading">Chargement…</div>;
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg)", paddingBottom: 80 }}>
+    <div style={{ background: "var(--bg)", paddingBottom: 80 }}>
 
       {/* ── EN-TÊTE ── */}
       <div style={{ padding: "48px 0 40px", textAlign: "center" }}>

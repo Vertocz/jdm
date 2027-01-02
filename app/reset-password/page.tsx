@@ -68,7 +68,7 @@ export default function ResetPasswordPage() {
 
   return (
     <main style={{
-      minHeight: "100vh",
+      minHeight: "calc(100dvh - var(--nav-h))",
       display: "flex",
       flexDirection: "column",
       alignItems: "center",

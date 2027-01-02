@@ -125,7 +125,7 @@ export default function SalleAttente() {
   const existingIds    = parisSaison.map(p => p.candidats?.wikidata_id).filter(Boolean) as string[];
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
+    <div style={{ background: "var(--bg)" }}>
 
       {/* ── Pari enregistré ── */}
       <div role="status" className={`pari-ok${confirmation ? " visible" : ""}`}>

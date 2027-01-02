@@ -249,7 +249,7 @@ function ContenuClassement() {
       : top3.map((j, i) => ({ joueur: j, rank: i, socleH: 80 - i * 20 }));
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg)", paddingBottom: 80 }}>
+    <div style={{ background: "var(--bg)", paddingBottom: 40 }}>
 
       {/* ── EN-TÊTE ── */}
       <div style={{ padding: "48px 24px 0", textAlign: "center" }}>

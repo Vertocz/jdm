@@ -77,7 +77,7 @@ export default function JoueurPage() {
     </div>
   );
   if (!profile) return (
-    <div style={{ minHeight: "100vh", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <div style={{ minHeight: "calc(100dvh - var(--nav-h))", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center" }}>
       <p style={{ fontFamily: "'Outfit',sans-serif", color: "rgba(241,235,219,.6)", fontSize: ".88rem" }}>Joueur introuvable.</p>
     </div>
   );
@@ -92,7 +92,7 @@ export default function JoueurPage() {
   const moyenneAge     = enCoursAvecAge.length > 0 ? Math.round(enCoursAvecAge.reduce((s: number, p: any) => s + (p.age ?? 0), 0) / enCoursAvecAge.length) : 0;
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
+    <div style={{ background: "var(--bg)" }}>
 
       {/* ── EN-TÊTE ── */}
       <div style={{ padding: "48px 0 0", textAlign: "center" }}>
