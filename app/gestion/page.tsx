@@ -94,18 +94,19 @@ export default function GestionPage() {
     <div style={{ background: "var(--bg)", paddingBottom: 80 }}>
 
       {/* ── EN-TÊTE ── */}
-      <div style={{ padding: "48px 0 40px", textAlign: "center" }}>
+      <div style={{ padding: "28px 0 40px", textAlign: "center" }}>
         <h1 style={{
           fontFamily: "'Outfit', sans-serif",
           fontSize: "clamp(2rem,5vw,3.2rem)",
           fontWeight: 900, lineHeight: 1,
           letterSpacing: "-1px", color: "var(--cream)",
-          marginBottom: 6,
+          margin: "0 0 10px",
         }}>
           Mon compte
         </h1>
         {user?.email && (
           <p style={{
+            marginTop: 0,
             fontFamily: "'Space Mono', monospace",
             fontSize: ".7rem", color: "rgba(241,235,219,.55)",
             letterSpacing: "1px",

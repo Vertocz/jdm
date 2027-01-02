@@ -252,16 +252,17 @@ function ContenuClassement() {
     <div style={{ background: "var(--bg)", paddingBottom: 40 }}>
 
       {/* ── EN-TÊTE ── */}
-      <div style={{ padding: "48px 24px 0", textAlign: "center" }}>
+      <div style={{ padding: "28px 24px 0", textAlign: "center" }}>
         <h1 style={{
           fontFamily: "'Outfit', sans-serif",
           fontSize: "clamp(2rem,5vw,3.2rem)",
           fontWeight: 900, lineHeight: 1,
-          letterSpacing: "-1px", color: "var(--cream)", marginBottom: 6,
+          letterSpacing: "-1px", color: "var(--cream)", margin: "0 0 10px",
         }}>
           Classement
         </h1>
         <p style={{
+            marginTop: 0,
           fontFamily: "'Outfit', sans-serif",
           fontSize: ".7rem", fontWeight: 300,
           letterSpacing: "5px", textTransform: "uppercase",

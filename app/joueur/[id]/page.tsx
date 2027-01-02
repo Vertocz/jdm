@@ -95,13 +95,13 @@ export default function JoueurPage() {
     <div style={{ background: "var(--bg)" }}>
 
       {/* ── EN-TÊTE ── */}
-      <div style={{ padding: "48px 0 0", textAlign: "center" }}>
+      <div style={{ padding: "28px 0 0", textAlign: "center" }}>
         <h1 style={{
           fontFamily: "'Outfit', sans-serif",
           fontSize: "clamp(2rem,5vw,3.2rem)",
           fontWeight: 900, lineHeight: 1,
           letterSpacing: "-1px", color: "var(--cream)",
-          marginBottom: 6,
+          margin: "0 0 10px",
         }}>
           {profile.display_name}
         </h1>

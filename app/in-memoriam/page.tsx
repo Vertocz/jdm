@@ -92,17 +92,18 @@ function Carousel({ items }: { items: Candidat[] }) {
         </div>
       </div>
 
-      {/* Nom + description sous la carte */}
-      <div style={{ textAlign: "center", marginTop: 16, padding: "0 24px", minHeight: 48 }}>
+      {/* Description : 3 lignes réservées (au-delà, « … »), pour que les flèches
+          restent en place. Le texte complet est sur la fiche du candidat. */}
+      <div style={{ textAlign: "center", marginTop: 16, fontSize: ".78rem", lineHeight: 1.6, minHeight: "4.8em" }}>
         {items[idx].description && (
           <p style={{
             fontFamily: "'Outfit', sans-serif",
-            fontSize: ".78rem", fontWeight: 300,
+            fontWeight: 300,
             color: "rgba(200,175,90,.8)",
             fontStyle: "italic",
-            lineHeight: 1.6,
             maxWidth: 340,
             margin: "0 auto",
+            display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 3, overflow: "hidden",
           }}>
             {items[idx].description.charAt(0).toUpperCase() + items[idx].description.slice(1)}
           </p>
@@ -116,7 +117,7 @@ function Carousel({ items }: { items: Candidat[] }) {
           alignItems: "center",
           justifyContent: "center",
           gap: 20,
-          marginTop: 18,
+          marginTop: 8,
         }}>
           {/* Flèche précédent */}
           <button onClick={prev} style={btnStyle} aria-label="Précédent">
