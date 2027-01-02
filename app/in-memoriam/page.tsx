@@ -224,7 +224,7 @@ export default function InMemoriam() {
   const liste = grouped[year] ?? [];
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg)", paddingBottom: 80 }}>
+    <div style={{ background: "var(--bg)", paddingBottom: 40 }}>
 
       {/* ── EN-TÊTE ── */}
       <div style={{ padding: "48px 24px 32px", textAlign: "center" }}>
